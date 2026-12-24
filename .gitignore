@@ -1,8 +1,0 @@
-__pycache__/
-*.py[cod]
-.env
-*.session.json
-789club_session.json
-sunwin_session.json
-data/
-
