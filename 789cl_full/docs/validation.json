@@ -1,0 +1,605 @@
+{
+  "verifiedAt": "2026-12-14",
+  "nodeVersion": "v26.12.0",
+  "verification": "Da dang nhap that bang tai khoan 789club (HTTP trong 789test, trinh duyet trong 789cl), lay danh sach game tu lobby sau dang nhap va chay live collect tung project. So lieu messages/results/history la tu data/*.json cua lan chay live.",
+  "tests": {
+    "runner": "node --test",
+    "passed": 23,
+    "failed": 0
+  },
+  "liveApiChecks": {
+    "loginHashLayout": "Dang nhap HTTP loginWebHash thanh cong: nhan accessToken/refreshToken/info/signature/wsToken (expireIn ~20 phut).",
+    "gameSockets": "MiniGame va cac zone ws-*tra [1,true,...] sau login bang info da ky; server tra [1,false,107,\"Token khong hop le...\"] neu token cu/bi thay the, client da co co che force-refresh roi reconnect (auth_retry).",
+    "lobbyGameList": "X_GAME_CONFIG sau dang nhap: 61 game, 58 enabled, 3 disabled. Chi tiet: docs/game-list-789club.json.",
+    "tuLinh": "ws-xdcm: plugin dung tren 789club la SD_ConMucPlugin (bundle Squid, tile XOC DIA CON MUC): subscribe [6,\"ShakeDisk\",\"SD_ConMucPlugin\",{cmd:1950}] nhan frame gid14 ngay (1950/207/200/1105/907...). Bon plugin SD_* cua bundle Tu Linh cu (HoangKimLong...) bi server bo qua im lang - day la loi cau hinh da sua 2026-12-14.",
+    "cockfight": "GET cofibeui.sportb2.com/cf-be/user bi Cloudflare bot challenge (HTTP 403 \"Just a moment...\") ca voi Node fetch lan Chromium headless; cau hinnh domain/agentId/token van dung theo bundle SBDaga (agentId=14).",
+    "c5live": "9 ban C5 livestream (streamingtp) streaming trong ca 789test/789cl/suntest/apisun (audit 2026-12-14); code100 history duoc ingest thanh results, code104/state-terminal thanh result live.",
+    "sicbo407": "Sicbo MD5 407 chay qua provider xeuigogo (api.xeuigogo.info/v2, wss://wsg02.xeuigogo.info/socket.io/, serviceId 3986) - event join la client-join-game-no-lobby-result, reveal nam trong table-state-updated (dr/keyR)."
+  },
+  "runs": [
+    {
+      "at": "2026-12-14T11:14:35.103Z",
+      "command": "node --env-file=.env src/cli.js collect --games all --duration 35 --no-server",
+      "durationSeconds": 35,
+      "results": [
+        {
+          "key": "tai-xiu",
+          "status": "streaming",
+          "messages": 85,
+          "results": 1,
+          "history": 101
+        },
+        {
+          "key": "tai-xiu-live",
+          "status": "streaming",
+          "messages": 77,
+          "results": 1,
+          "history": 201
+        },
+        {
+          "key": "sun-phung",
+          "status": "streaming",
+          "messages": 82,
+          "results": 1,
+          "history": 101
+        },
+        {
+          "key": "sun-rong",
+          "status": "streaming",
+          "messages": 58,
+          "results": 1,
+          "history": 121
+        },
+        {
+          "key": "sun-rong-ho",
+          "status": "streaming",
+          "messages": 114,
+          "results": 2,
+          "history": 54
+        },
+        {
+          "key": "xoc-dia-live",
+          "status": "streaming",
+          "messages": 83,
+          "results": 0,
+          "history": 200
+        },
+        {
+          "key": "xoc-dia-tu-linh",
+          "status": "authenticated (server khong day gid14)",
+          "messages": 0,
+          "results": 0,
+          "history": 0
+        },
+        {
+          "key": "bau-cua-loc-thu",
+          "status": "streaming",
+          "messages": 8,
+          "results": 1,
+          "history": 53
+        },
+        {
+          "key": "bau-cua",
+          "status": "streaming",
+          "messages": 63,
+          "results": 1,
+          "history": 33
+        },
+        {
+          "key": "sun-the-thao",
+          "status": "streaming",
+          "messages": 196,
+          "results": 1,
+          "history": 1
+        },
+        {
+          "key": "volta",
+          "status": "streaming",
+          "messages": 218,
+          "results": 22,
+          "history": 62
+        },
+        {
+          "key": "da-ga",
+          "status": "error: HTTP 403 Cloudflare bot challenge at cofibeui.sportb2.com/cf-be/user",
+          "messages": 0,
+          "results": 0,
+          "history": 0
+        },
+        {
+          "key": "sicbo-md5",
+          "status": "disabled (khong chay trong --games all)",
+          "messages": 0,
+          "results": 0,
+          "history": 0
+        }
+      ]
+    },
+    {
+      "at": "2026-12-14T11:31:40.667Z",
+      "command": "node --env-file=.env src/cli.js collect --games xoc-dia-tu-linh --duration 20 --no-server",
+      "note": "Lan chay sua loi plugin game 14 (SD_* -> SD_ConMucPlugin).",
+      "results": [
+        {
+          "key": "xoc-dia-tu-linh",
+          "status": "streaming",
+          "messages": 71,
+          "results": 0,
+          "history": 52
+        }
+      ]
+    },
+    {
+      "at": "2026-12-14T14:10:04.428Z",
+      "command": "node --env-file=.env src/cli.js collect --games all --duration 60 --no-server",
+      "durationSeconds": 60,
+      "note": "Audit toan bo game sau khi them C5 (messages tu lan chay nay; results/history trong data/*.json co the tich luy tu cac lan chay truoc).",
+      "results": [
+        {
+          "key": "tai-xiu",
+          "status": "streaming",
+          "messages": 80,
+          "results": 2,
+          "history": 202
+        },
+        {
+          "key": "tai-xiu-live",
+          "status": "streaming",
+          "messages": 123,
+          "results": 2,
+          "history": 377
+        },
+        {
+          "key": "sun-phung",
+          "status": "streaming",
+          "messages": 129,
+          "results": 2,
+          "history": 195
+        },
+        {
+          "key": "sun-rong",
+          "status": "streaming",
+          "messages": 108,
+          "results": 3,
+          "history": 243
+        },
+        {
+          "key": "sun-rong-ho",
+          "status": "streaming",
+          "messages": 113,
+          "results": 4,
+          "history": 99
+        },
+        {
+          "key": "xoc-dia-live",
+          "status": "streaming",
+          "messages": 124,
+          "results": 1,
+          "history": 372
+        },
+        {
+          "key": "xoc-dia-tu-linh",
+          "status": "streaming",
+          "messages": 252,
+          "results": 2,
+          "history": 95
+        },
+        {
+          "key": "bau-cua-loc-thu",
+          "status": "streaming",
+          "messages": 14,
+          "results": 3,
+          "history": 106
+        },
+        {
+          "key": "bau-cua",
+          "status": "streaming",
+          "messages": 117,
+          "results": 3,
+          "history": 67
+        },
+        {
+          "key": "c5-rong-ho-live",
+          "status": "streaming",
+          "messages": 91,
+          "results": 64,
+          "history": 125
+        },
+        {
+          "key": "c5-xoc-dia-live",
+          "status": "streaming",
+          "messages": 170,
+          "results": 137,
+          "history": 273
+        },
+        {
+          "key": "c5-sicbo-live",
+          "status": "streaming",
+          "messages": 166,
+          "results": 130,
+          "history": 259
+        },
+        {
+          "key": "c5-bau-cua-live",
+          "status": "streaming",
+          "messages": 179,
+          "results": 131,
+          "history": 261
+        },
+        {
+          "key": "c5-baccarat-live",
+          "status": "streaming",
+          "messages": 88,
+          "results": 47,
+          "history": 92
+        },
+        {
+          "key": "c5-tai-xiu-jackpot",
+          "status": "streaming",
+          "messages": 159,
+          "results": 130,
+          "history": 259
+        },
+        {
+          "key": "c5-baccarat-long-bao",
+          "status": "streaming",
+          "messages": 111,
+          "results": 47,
+          "history": 93
+        },
+        {
+          "key": "c5-xoc-dia-jackpot",
+          "status": "streaming",
+          "messages": 171,
+          "results": 137,
+          "history": 273
+        },
+        {
+          "key": "c5-roulette-live",
+          "status": "streaming",
+          "messages": 165,
+          "results": 121,
+          "history": 242
+        },
+        {
+          "key": "sun-the-thao",
+          "status": "streaming",
+          "messages": 597,
+          "results": 2,
+          "history": 2
+        },
+        {
+          "key": "volta",
+          "status": "streaming",
+          "messages": 932,
+          "results": 44,
+          "history": 124
+        },
+        {
+          "key": "da-ga",
+          "status": "error",
+          "messages": 0,
+          "results": 0,
+          "history": 0
+        },
+        {
+          "key": "sicbo-md5",
+          "status": "streaming",
+          "messages": 8,
+          "results": 2,
+          "history": 18
+        }
+      ]
+    }
+  ],
+  "games": [
+    {
+      "key": "tai-xiu",
+      "name": "Tài Xỉu",
+      "gameId": 100,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-mini.atpman.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 80,
+      "liveResults": 2,
+      "liveHistory": 202,
+      "inLobbyAfterLogin": true,
+      "webTile": "TÀI XỈU"
+    },
+    {
+      "key": "tai-xiu-live",
+      "name": "Tài Xỉu Live",
+      "gameId": 305,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-taixiu-ls.atpman.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 123,
+      "liveResults": 2,
+      "liveHistory": 377,
+      "inLobbyAfterLogin": true,
+      "webTile": "TÀI XỈU LIVE"
+    },
+    {
+      "key": "sun-phung",
+      "name": "Sun Phụng (IronMan)",
+      "gameId": 506,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-game.atpman.net/ironman",
+      "liveStatus": "streaming",
+      "liveMessages": 129,
+      "liveResults": 2,
+      "liveHistory": 195,
+      "inLobbyAfterLogin": true,
+      "webTile": "IRON MAN (AVIATOR)"
+    },
+    {
+      "key": "sun-rong",
+      "name": "Sun Rồng",
+      "gameId": 501,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-game.atpman.net/dragonwheel",
+      "liveStatus": "streaming",
+      "liveMessages": 108,
+      "liveResults": 3,
+      "liveHistory": 243,
+      "inLobbyAfterLogin": true,
+      "webTile": "NGỌC RỒNG"
+    },
+    {
+      "key": "sun-rong-ho",
+      "name": "Sun Rồng Hổ",
+      "gameId": 507,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-game.atpman.net/dragontiger",
+      "liveStatus": "streaming",
+      "liveMessages": 113,
+      "liveResults": 4,
+      "liveHistory": 99,
+      "inLobbyAfterLogin": true,
+      "webTile": "RỒNG X HỔ"
+    },
+    {
+      "key": "xoc-dia-live",
+      "name": "Xóc Đĩa Live",
+      "gameId": 306,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-xocdia-ls.atpman.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 124,
+      "liveResults": 1,
+      "liveHistory": 372,
+      "inLobbyAfterLogin": true,
+      "webTile": "XÓC ĐĨA LIVE"
+    },
+    {
+      "key": "xoc-dia-tu-linh",
+      "name": "Xóc Đĩa Con Mực",
+      "gameId": 14,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-xdcm.atpman.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 252,
+      "liveResults": 2,
+      "liveHistory": 95,
+      "inLobbyAfterLogin": true,
+      "webTile": "XÓC ĐĨA CON MỰC"
+    },
+    {
+      "key": "bau-cua-loc-thu",
+      "name": "Bầu Cua Lộc Thú",
+      "gameId": 16,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-xdcm.atpman.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 14,
+      "liveResults": 3,
+      "liveHistory": 106,
+      "inLobbyAfterLogin": true,
+      "webTile": "BẦU CUA BIG5"
+    },
+    {
+      "key": "bau-cua",
+      "name": "Bầu Cua",
+      "gameId": 12,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-card.atpman.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 117,
+      "liveResults": 3,
+      "liveHistory": 67,
+      "inLobbyAfterLogin": true,
+      "webTile": null
+    },
+    {
+      "key": "sun-the-thao",
+      "name": "Sun Thể Thao",
+      "gameId": 300,
+      "adapter": "sport",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 597,
+      "liveResults": 2,
+      "liveHistory": 2,
+      "inLobbyAfterLogin": true,
+      "webTile": "THỂ THAO"
+    },
+    {
+      "key": "volta",
+      "name": "Volta",
+      "gameId": 313,
+      "adapter": "volta",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 932,
+      "liveResults": 44,
+      "liveHistory": 124,
+      "inLobbyAfterLogin": true,
+      "webTile": "VOLTA"
+    },
+    {
+      "key": "da-ga",
+      "name": "Đá Gà",
+      "gameId": 326,
+      "adapter": "cockfight",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "error",
+      "liveMessages": 0,
+      "liveResults": 0,
+      "liveHistory": 0,
+      "inLobbyAfterLogin": true,
+      "webTile": "ĐÁ GÀ"
+    },
+    {
+      "key": "sicbo-md5",
+      "name": "Sicbo MD5 / Tài Phú",
+      "gameId": 407,
+      "adapter": "sicbo",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 8,
+      "liveResults": 2,
+      "liveHistory": 18,
+      "inLobbyAfterLogin": true,
+      "webTile": "SICBO"
+    },
+    {
+      "key": "c5-rong-ho-live",
+      "name": "Rồng Hổ Live (C5)",
+      "gameId": 320,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://dragon-api.streamingtp.com/ws?gameId=dt_314&tableId=314",
+      "liveStatus": "streaming",
+      "liveMessages": 91,
+      "liveResults": 64,
+      "liveHistory": 125,
+      "webTile": "RỒNG HỔ LIVE"
+    },
+    {
+      "key": "c5-xoc-dia-live",
+      "name": "Xóc Đĩa Live (C5)",
+      "gameId": 321,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://xocdia-api.streamingtp.com/ws?gameId=xd_77786&tableId=77786",
+      "liveStatus": "streaming",
+      "liveMessages": 170,
+      "liveResults": 137,
+      "liveHistory": 273,
+      "webTile": "XÓC ĐĨA LIVE (C5)"
+    },
+    {
+      "key": "c5-sicbo-live",
+      "name": "Sicbo Live (C5)",
+      "gameId": 322,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783",
+      "liveStatus": "streaming",
+      "liveMessages": 166,
+      "liveResults": 130,
+      "liveHistory": 259,
+      "webTile": "SICBO LIVE"
+    },
+    {
+      "key": "c5-bau-cua-live",
+      "name": "Bầu Cua Live (C5)",
+      "gameId": 323,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://baucua-api.streamingtp.com/ws?tableId=77784&gameId=bc_77784",
+      "liveStatus": "streaming",
+      "liveMessages": 179,
+      "liveResults": 131,
+      "liveHistory": 261,
+      "webTile": "BẦU CUA LIVE"
+    },
+    {
+      "key": "c5-baccarat-live",
+      "name": "Baccarat Live (C5)",
+      "gameId": 324,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://baccarat-api.streamingtp.com/ws?tableId=77778&gameId=bacca_77778",
+      "liveStatus": "streaming",
+      "liveMessages": 88,
+      "liveResults": 47,
+      "liveHistory": 92,
+      "webTile": "BACCARAT LIVE"
+    },
+    {
+      "key": "c5-tai-xiu-jackpot",
+      "name": "Tài Xỉu Jackpot (C5)",
+      "gameId": 327,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://api.streamingtp.com/ws?gameId=sb_77782&tableId=77782",
+      "liveStatus": "streaming",
+      "liveMessages": 159,
+      "liveResults": 130,
+      "liveHistory": 259,
+      "webTile": "TÀI XỈU (jackpot)"
+    },
+    {
+      "key": "c5-baccarat-long-bao",
+      "name": "Baccarat Long Bảo (C5)",
+      "gameId": 328,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://api.streamingtp.com/ws?tableId=77779&gameId=bacca_77779",
+      "liveStatus": "streaming",
+      "liveMessages": 111,
+      "liveResults": 47,
+      "liveHistory": 93,
+      "webTile": "Baccarat LONG BAO LIVE"
+    },
+    {
+      "key": "c5-xoc-dia-jackpot",
+      "name": "Xóc Đĩa Jackpot (C5)",
+      "gameId": 329,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://xocdia-api.streamingtp.com/ws?tableId=77785&gameId=xd_77785",
+      "liveStatus": "streaming",
+      "liveMessages": 171,
+      "liveResults": 137,
+      "liveHistory": 273,
+      "webTile": "XÓC DĨA (jackpot)"
+    },
+    {
+      "key": "c5-roulette-live",
+      "name": "Roulette (C5)",
+      "gameId": 435,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://roulette-bw-api.streamingtp.com/ws?tableId=77886&gameId=lctp_roulette_77886",
+      "liveStatus": "streaming",
+      "liveMessages": 165,
+      "liveResults": 121,
+      "liveHistory": 242,
+      "webTile": "ROULETTE LIVE"
+    }
+  ],
+  "limitations": [
+    "Game 14 tren web la Xoc Dia Con Muc (plugin SD_ConMucPlugin), khong phai bon phong Tu Linh cua Sunwin; --tu-linh-room chi con lua chon con-muc.",
+    "789club khong co game 508 (sun-lan) va 325 (voltas); hai game nay da bi loai khoi project.",
+    "Danh sach lobby sau dang nhap co 58 game enabled; tap game cua project chi gom cac game goc cua apisun/suntest. Cac game con lai (mitek, c5 livestream, slot, bai card, lode, live casino...) chua co adapter duoc xac nhan live; xem docs/game-list-789club.json.",
+    "Sun Phung 506 va Sun Rong 501 dung chung ws-game.atpman.net nhung khac path/zone/plugin.",
+    "Mot tai khoan chi nen dang nhap mot noi tai mot thoi diem: dang nhap o noi khac co the lam token WS cua noi truoc bi tu choi (107), khi do auth_retry se tu refresh.",
+    "Sicbo MD5 407 cua 789club dung gateway xeuigogo (service 3986), khac Sunwin (wsktnus8, service 3979); C789_SICBO_API/C789_SICBO_WS/C789_SICBO_SERVICE_ID van ghi de duoc khi nha cung cap doi endpoint.",
+    "Da Ga (326): API HTTP cofibeui.sportb2.com bi Cloudflare chan automation (403); mo bang Chromium headed thi qua duoc Cloudflare nhung provider tra 418 \"Service currently in maintenance\" (2026-12-14) nen chua lay duoc playerId de mo WS feed. Trang thai loi duoc bao ro trong data/da-ga.json."
+  ]
+}

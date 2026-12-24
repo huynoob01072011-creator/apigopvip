@@ -1,0 +1,103 @@
+{
+  "observedDate": "2026-12-14",
+  "description": "URL 789club lay tu distributor/acs va bundle frontend, khong phai luu luong tai khoan da dang nhap. Khong co token/mat khau trong file.",
+  "count": 24,
+  "urls": [
+    {
+      "url": "https://play.789club.hamburg/?affId=789",
+      "role": "web_domain + affId"
+    },
+    {
+      "url": "https://cfg.atpman.net/distributor?command=regdis&bundle=com.gamebai.sunclub&appName=789club",
+      "role": "distributor: distId/applicationId"
+    },
+    {
+      "url": "https://cfg.atpman.net/acs?command=get-bid&distId=77fbdb4c-f894-47f4-aa6f-acdd22a8cfc2&versionId=20&platformId=4&appId=135eb675-2064-4701-ac6c-5634df19a0c5",
+      "role": "acs: danh sach server/miniGame/dragonTiger/aviator"
+    },
+    {
+      "url": "https://api.atpman.net/id",
+      "role": "login/refresh API"
+    },
+    {
+      "url": "https://api.atpman.net/sa",
+      "role": "service account API"
+    },
+    {
+      "url": "https://api.atpman.net/paygate",
+      "role": "paygate"
+    },
+    {
+      "url": "https://sport.atpman.net",
+      "role": "sport provider"
+    },
+    {
+      "url": "https://mission.atpman.net",
+      "role": "mission"
+    },
+    {
+      "url": "https://gali.sb21.net/setting?agentId=14",
+      "role": "sport setting"
+    },
+    {
+      "url": "https://gali.sb21.net/volta/setting?agentId=14",
+      "role": "volta setting"
+    },
+    {
+      "url": "https://cofibeui.sportb2.com/cf-be/user?agentId=14",
+      "role": "da-ga user/session"
+    },
+    {
+      "url": "https://refac.demmomentumedge.vip/",
+      "role": "rs_domain"
+    },
+    {
+      "url": "https://rs.789static.com/resources/static/",
+      "role": "rs_static_domain"
+    },
+    {
+      "url": "wss://ws-mini.atpman.net/websocket",
+      "role": "MiniGame (Tai Xiu 100), JSON, cmd 21xx"
+    },
+    {
+      "url": "wss://ws-card.atpman.net/websocket",
+      "role": "card game / Bau Cua 12 (Simms, channelPlugin)"
+    },
+    {
+      "url": "wss://ws-cardgame-02.atpman.net/websocket",
+      "role": "card game server 2 (cau hinh, chua gan game)"
+    },
+    {
+      "url": "wss://ws-xdcm.atpman.net/websocket",
+      "role": "Xoc Dia Tu Linh 14 + Bau Cua Loc Thu 16 (ShakeDisk)"
+    },
+    {
+      "url": "wss://ws-game.atpman.net/dragonwheel",
+      "role": "Sun Rong 501 (XGame, DragonWheelPlugin)"
+    },
+    {
+      "url": "wss://ws-game.atpman.net/dragontiger",
+      "role": "Rong Ho 507 (ShakeDisk, DragonTigerPlugin, ?token=)"
+    },
+    {
+      "url": "wss://ws-game.atpman.net/ironman",
+      "role": "Sun Phung 506 / Aviator (XGame)"
+    },
+    {
+      "url": "wss://ws-taixiu-ls.atpman.net/websocket",
+      "role": "Tai Xiu Live 305"
+    },
+    {
+      "url": "wss://ws-xocdia-ls.atpman.net/websocket",
+      "role": "Xoc Dia Live 306"
+    },
+    {
+      "url": "wss://wssport.atpman.net/websocket",
+      "role": "sport match feed"
+    },
+    {
+      "url": "wss://cofi-ws.sportb2.com",
+      "role": "da-ga provider feed (?playerId=)"
+    }
+  ]
+}

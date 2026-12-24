@@ -1,0 +1,681 @@
+{
+  "observedDate": "2026-12-14",
+  "website": "https://play.789club.hamburg/?affId=789",
+  "scope": "Cau hinh 789club lay tu distributor/acs, bundle frontend va lobby sau khi dang nhap that (X_GAME_CONFIG.availableGames). Khong ghi credential/token that vao docs.",
+  "authentication": [
+    {
+      "method": "POST",
+      "url": "https://api.atpman.net/id",
+      "usage": "Hash MD5(username+password+platformId+deviceId+timestamp+secret) do website goi trong luong trinh duyet; collector nhan accessToken tu phan hoi."
+    },
+    {
+      "method": "GET",
+      "url": "https://api.atpman.net/id?command=loginAccessToken",
+      "headers": {
+        "Authorization": "{accessToken}"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "https://api.atpman.net/id?command=refreshToken&refreshToken={refreshToken}",
+      "headers": {
+        "Authorization": "{accessToken}"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://login.789club.ws/auth/token",
+      "usage": "OAuth cua website, duoc trinh duyet Playwright dung khi dang nhap (khong goi truc tiep tu Node.js)."
+    },
+    {
+      "method": "GET",
+      "url": "https://sport.atpman.net/?command=get-token",
+      "headers": {
+        "Authorization": "{accessToken}"
+      },
+      "usage": "Token rieng cho sport/volta/da-ga provider."
+    }
+  ],
+  "games": [
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {},
+      "pingZone": "Simms",
+      "historyCommands": [],
+      "key": "tai-xiu",
+      "name": "Tài Xỉu",
+      "gameId": 100,
+      "url": "wss://ws-mini.atpman.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "taixiuCommonPlugin",
+      "subscriptions": [
+        {
+          "cmd": 2100
+        }
+      ],
+      "snapshotCommands": [
+        2100,
+        2105,
+        2107,
+        2110,
+        2111
+      ],
+      "resultCommands": [
+        2116,
+        2106
+      ],
+      "loginUsername": "empty",
+      "loginPassword": "empty",
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true
+      },
+      "pingZone": "Livestream",
+      "historyCommands": [],
+      "key": "tai-xiu-live",
+      "name": "Tài Xỉu Live",
+      "gameId": 305,
+      "url": "wss://ws-taixiu-ls.atpman.net/websocket",
+      "zone": "Livestream",
+      "plugin": "TaiXiuLivestreamPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        907,
+        1956
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": false,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true,
+        "slom": false
+      },
+      "pingZone": "XGame",
+      "historyCommands": [],
+      "key": "sun-phung",
+      "name": "Sun Phụng (IronMan)",
+      "gameId": 506,
+      "url": "wss://ws-game.atpman.net/ironman",
+      "zone": "XGame",
+      "plugin": "SunPhungPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        907,
+        1956
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true,
+        "slom": false
+      },
+      "pingZone": "XGame",
+      "historyCommands": [],
+      "key": "sun-rong",
+      "name": "Sun Rồng",
+      "gameId": 501,
+      "url": "wss://ws-game.atpman.net/dragonwheel",
+      "zone": "XGame",
+      "plugin": "DragonWheelPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        1956,
+        1962
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true,
+        "slom": false
+      },
+      "pingZone": "Simms",
+      "historyCommands": [],
+      "key": "sun-rong-ho",
+      "name": "Sun Rồng Hổ",
+      "gameId": 507,
+      "url": "wss://ws-game.atpman.net/dragontiger",
+      "zone": "ShakeDisk",
+      "plugin": "DragonTigerPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        907,
+        1956
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true
+      },
+      "pingZone": "Livestream",
+      "historyCommands": [],
+      "key": "xoc-dia-live",
+      "name": "Xóc Đĩa Live",
+      "gameId": 306,
+      "url": "wss://ws-xocdia-ls.atpman.net/websocket",
+      "zone": "Livestream",
+      "plugin": "ShakeDiskLivestreamPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        907,
+        1956
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true
+      },
+      "pingZone": "Simms",
+      "historyCommands": [],
+      "key": "xoc-dia-tu-linh",
+      "name": "Xóc Đĩa Con Mực",
+      "gameId": 14,
+      "url": "wss://ws-xdcm.atpman.net/websocket",
+      "zone": "ShakeDisk",
+      "plugin": "SD_ConMucPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        907,
+        1956
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo.",
+      "webTile": "XÓC ĐĨA CON MỰC"
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true
+      },
+      "pingZone": "Simms",
+      "historyCommands": [],
+      "key": "bau-cua-loc-thu",
+      "name": "Bầu Cua Lộc Thú",
+      "gameId": 16,
+      "url": "wss://ws-xdcm.atpman.net/websocket",
+      "zone": "ShakeDisk",
+      "plugin": "BauCuaPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1950
+        }
+      ],
+      "snapshotCommands": [
+        1950,
+        202
+      ],
+      "resultCommands": [
+        907,
+        1956
+      ],
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "ws",
+      "encoding": "json",
+      "tokenQuery": true,
+      "loginExtra": {
+        "pid": 4,
+        "subi": true
+      },
+      "pingZone": "Simms",
+      "historyCommands": [],
+      "key": "bau-cua",
+      "name": "Bầu Cua",
+      "gameId": 12,
+      "url": "wss://ws-card.atpman.net/websocket",
+      "zone": "Simms",
+      "plugin": "channelPlugin",
+      "subscriptions": [
+        {
+          "cmd": 307,
+          "gid": 12,
+          "aid": 1
+        }
+      ],
+      "snapshotCommands": [
+        202
+      ],
+      "resultCommands": [
+        1104
+      ],
+      "joinRoom": true,
+      "note": "WSS JSON; khong can trinh duyet tru khi chon Sicbo."
+    },
+    {
+      "adapter": "sport",
+      "key": "sun-the-thao",
+      "name": "Sun Thể Thao",
+      "gameId": 300,
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "agentId": 14,
+      "clientId": "789",
+      "note": "HTTPS + WSS provider adapter."
+    },
+    {
+      "adapter": "volta",
+      "key": "volta",
+      "name": "Volta",
+      "gameId": 313,
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "agentId": 14,
+      "note": "HTTPS + WSS provider adapter."
+    },
+    {
+      "adapter": "cockfight",
+      "key": "da-ga",
+      "name": "Đá Gà",
+      "gameId": 326,
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "agentId": 14,
+      "note": "HTTPS + WSS provider adapter."
+    },
+    {
+      "adapter": "sicbo",
+      "key": "sicbo-md5",
+      "name": "Sicbo MD5 / Tài Phú",
+      "gameId": 407,
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "enabled": true,
+      "note": "Provider xeuigogo (service 3986): login POST /v2/auth/token/login bang atpman accessToken; event join client-join-game-no-lobby-result; reveal trong table-state-updated (dr/key/keyR).",
+      "serviceId": "3986",
+      "providerApi": "https://api.xeuigogo.info",
+      "providerSocket": "wss://wsg02.xeuigogo.info/socket.io/"
+    },
+    {
+      "key": "c5-rong-ho-live",
+      "name": "Rồng Hổ Live (C5)",
+      "gameId": 320,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://dragon-api.streamingtp.com/ws?gameId=dt_314&tableId=314",
+      "providerGameId": "dt_314",
+      "tableId": "314",
+      "openRequests": [],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-xoc-dia-live",
+      "name": "Xóc Đĩa Live (C5)",
+      "gameId": 321,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://xocdia-api.streamingtp.com/ws?gameId=xd_77786&tableId=77786",
+      "providerGameId": "xd_77786",
+      "tableId": "77786",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "xd_77786",
+          "tableId": "77786"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-sicbo-live",
+      "name": "Sicbo Live (C5)",
+      "gameId": 322,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783",
+      "providerGameId": "sb_77783",
+      "tableId": "77783",
+      "openRequests": [
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "sb_77783",
+          "tableId": "77783"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-bau-cua-live",
+      "name": "Bầu Cua Live (C5)",
+      "gameId": 323,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://baucua-api.streamingtp.com/ws?tableId=77784&gameId=bc_77784",
+      "providerGameId": "bc_77784",
+      "tableId": "77784",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "bc_77784",
+          "tableId": "77784"
+        },
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "bc_77784",
+          "tableId": "77784"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-baccarat-live",
+      "name": "Baccarat Live (C5)",
+      "gameId": 324,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://baccarat-api.streamingtp.com/ws?tableId=77778&gameId=bacca_77778",
+      "providerGameId": "bacca_77778",
+      "tableId": "77778",
+      "openRequests": [
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "bacca_77778",
+          "tableId": "77778"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-tai-xiu-jackpot",
+      "name": "Tài Xỉu Jackpot (C5)",
+      "gameId": 327,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://api.streamingtp.com/ws?gameId=sb_77782&tableId=77782",
+      "providerGameId": "sb_77782",
+      "tableId": "77782",
+      "openRequests": [],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-baccarat-long-bao",
+      "name": "Baccarat Long Bảo (C5)",
+      "gameId": 328,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://api.streamingtp.com/ws?tableId=77779&gameId=bacca_77779",
+      "providerGameId": "bacca_77779",
+      "tableId": "77779",
+      "openRequests": [
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "bacca_77779",
+          "tableId": "77779"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-xoc-dia-jackpot",
+      "name": "Xóc Đĩa Jackpot (C5)",
+      "gameId": 329,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://xocdia-api.streamingtp.com/ws?tableId=77785&gameId=xd_77785",
+      "providerGameId": "xd_77785",
+      "tableId": "77785",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "xd_77785",
+          "tableId": "77785"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    },
+    {
+      "key": "c5-roulette-live",
+      "name": "Roulette (C5)",
+      "gameId": 435,
+      "adapter": "c5live",
+      "enabled": true,
+      "providerUrl": "wss://roulette-bw-api.streamingtp.com/ws?tableId=77886&gameId=lctp_roulette_77886",
+      "providerGameId": "lctp_roulette_77886",
+      "tableId": "77886",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "lctp_roulette_77886",
+          "tableId": "77886"
+        },
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "lctp_roulette_77886",
+          "tableId": "77886"
+        }
+      ],
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "note": "Streamingtp observer socket (khong gui login/token). Frame JSON code 100/101/104."
+    }
+  ],
+  "transport": {
+    "platformIdUsedByDesktopWeb": 4,
+    "appName": "789club",
+    "brand": "789.club",
+    "bundleId": "com.gamebai.sunclub",
+    "gameConfigVersionWeb": 20,
+    "useWSJson": true,
+    "useCardGameWSJson": true,
+    "miniGame": "JSON, frame [5, {cmd, ...}], cmd 21xx",
+    "nativeGame": "JSON, frame [5, payload], command trong payload",
+    "sport": {
+      "agentId": 14,
+      "clientId": "789",
+      "ws": "wss://wssport.atpman.net/websocket"
+    },
+    "configUrls": [
+      {
+        "url": "https://play.789club.hamburg/?affId=789",
+        "role": "web_domain + affId"
+      },
+      {
+        "url": "https://cfg.atpman.net/distributor?command=regdis&bundle=com.gamebai.sunclub&appName=789club",
+        "role": "distributor: distId/applicationId"
+      },
+      {
+        "url": "https://cfg.atpman.net/acs?command=get-bid&distId=77fbdb4c-f894-47f4-aa6f-acdd22a8cfc2&versionId=20&platformId=4&appId=135eb675-2064-4701-ac6c-5634df19a0c5",
+        "role": "acs: danh sach server/miniGame/dragonTiger/aviator"
+      },
+      {
+        "url": "https://api.atpman.net/id",
+        "role": "login/refresh API"
+      },
+      {
+        "url": "https://api.atpman.net/sa",
+        "role": "service account API"
+      },
+      {
+        "url": "https://api.atpman.net/paygate",
+        "role": "paygate"
+      },
+      {
+        "url": "https://sport.atpman.net",
+        "role": "sport provider"
+      },
+      {
+        "url": "https://mission.atpman.net",
+        "role": "mission"
+      },
+      {
+        "url": "https://gali.sb21.net/setting?agentId=14",
+        "role": "sport setting"
+      },
+      {
+        "url": "https://gali.sb21.net/volta/setting?agentId=14",
+        "role": "volta setting"
+      },
+      {
+        "url": "https://cofibeui.sportb2.com/cf-be/user?agentId=14",
+        "role": "da-ga user/session"
+      },
+      {
+        "url": "https://refac.demmomentumedge.vip/",
+        "role": "rs_domain"
+      },
+      {
+        "url": "https://rs.789static.com/resources/static/",
+        "role": "rs_static_domain"
+      }
+    ]
+  },
+  "lobbyGameList": {
+    "file": "docs/game-list-789club.json",
+    "totalInConfig": 61,
+    "enabledInLobby": 58,
+    "disabledInLobby": 3,
+    "coveredByProject": 13
+  }
+}

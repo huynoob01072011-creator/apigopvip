@@ -1,0 +1,707 @@
+{
+  "verifiedAt": "2026-10-13T22:39:18.542033+00:00",
+  "nodeVersion": "v24.19.0",
+  "verification": "Lần chạy chung 15 game, sau đó chạy riêng Bầu Cua/Sun Phụng với phân loại kết quả đã sửa. Đếm từ dữ liệu thật; không gửi cược. Số mục lịch sử có thể chứa cả cầu server và kết quả quan sát, không phải số phiên duy nhất.",
+  "tests": {
+    "command": "npm test",
+    "passed": 23,
+    "failed": 0
+  },
+  "liveApiChecks": {
+    "at": "2026-10-13T22:34:02.077Z",
+    "GETRequests": 45,
+    "allHTTP200": true,
+    "storageError": null,
+    "c5live": "9 ban C5 livestream (streamingtp) streaming trong ca 789test/789cl/suntest/apisun (audit 2026-12-14); code100 history duoc ingest thanh results, code104/state-terminal thanh result live."
+  },
+  "runs": [
+    {
+      "directory": "artifacts/verified-run",
+      "durationAfterBootstrapSeconds": 90,
+      "gameCount": 15,
+      "finishedCleanly": true
+    },
+    {
+      "directory": "artifacts/native-final",
+      "durationAfterBootstrapSeconds": 65,
+      "gameCount": 2,
+      "finishedCleanly": true
+    },
+    {
+      "at": "2026-12-14T14:14:03.068Z",
+      "command": "node --env-file=.env src/cli.js collect --games all --duration 60 --no-server",
+      "durationSeconds": 60,
+      "note": "Audit toan bo game sau khi them C5 (messages tu lan chay nay; results/history trong data/*.json co the tich luy tu cac lan chay truoc).",
+      "results": [
+        {
+          "key": "tai-xiu",
+          "status": "streaming",
+          "messages": 266,
+          "results": 4,
+          "history": 204
+        },
+        {
+          "key": "tai-xiu-live",
+          "status": "streaming",
+          "messages": 136,
+          "results": 2,
+          "history": 402
+        },
+        {
+          "key": "sun-phung",
+          "status": "streaming",
+          "messages": 150,
+          "results": 3,
+          "history": 194
+        },
+        {
+          "key": "sun-lan",
+          "status": "streaming",
+          "messages": 69,
+          "results": 2,
+          "history": 98
+        },
+        {
+          "key": "sun-rong",
+          "status": "streaming",
+          "messages": 117,
+          "results": 4,
+          "history": 244
+        },
+        {
+          "key": "sun-rong-ho",
+          "status": "streaming",
+          "messages": 164,
+          "results": 3,
+          "history": 98
+        },
+        {
+          "key": "xoc-dia-live",
+          "status": "streaming",
+          "messages": 178,
+          "results": 2,
+          "history": 402
+        },
+        {
+          "key": "xoc-dia-tu-linh",
+          "status": "streaming",
+          "messages": 255,
+          "results": 2,
+          "history": 86
+        },
+        {
+          "key": "bau-cua-loc-thu",
+          "status": "streaming",
+          "messages": 231,
+          "results": 3,
+          "history": 106
+        },
+        {
+          "key": "bau-cua",
+          "status": "streaming",
+          "messages": 109,
+          "results": 3,
+          "history": 67
+        },
+        {
+          "key": "c5-rong-ho-live",
+          "status": "streaming",
+          "messages": 95,
+          "results": 22,
+          "history": 42
+        },
+        {
+          "key": "c5-xoc-dia-live",
+          "status": "streaming",
+          "messages": 173,
+          "results": 109,
+          "history": 217
+        },
+        {
+          "key": "c5-sicbo-live",
+          "status": "streaming",
+          "messages": 171,
+          "results": 106,
+          "history": 211
+        },
+        {
+          "key": "c5-bau-cua-live",
+          "status": "streaming",
+          "messages": 179,
+          "results": 108,
+          "history": 215
+        },
+        {
+          "key": "c5-baccarat-live",
+          "status": "streaming",
+          "messages": 90,
+          "results": 13,
+          "history": 25
+        },
+        {
+          "key": "c5-tai-xiu-jackpot",
+          "status": "streaming",
+          "messages": 165,
+          "results": 108,
+          "history": 215
+        },
+        {
+          "key": "c5-baccarat-long-bao",
+          "status": "streaming",
+          "messages": 117,
+          "results": 51,
+          "history": 101
+        },
+        {
+          "key": "c5-xoc-dia-jackpot",
+          "status": "streaming",
+          "messages": 172,
+          "results": 109,
+          "history": 217
+        },
+        {
+          "key": "c5-roulette-live",
+          "status": "streaming",
+          "messages": 167,
+          "results": 105,
+          "history": 210
+        },
+        {
+          "key": "sun-the-thao",
+          "status": "streaming",
+          "messages": 623,
+          "results": 1,
+          "history": 1
+        },
+        {
+          "key": "volta",
+          "status": "streaming",
+          "messages": 70,
+          "results": 42,
+          "history": 102
+        },
+        {
+          "key": "voltas",
+          "status": "streaming",
+          "messages": 102,
+          "results": 2,
+          "history": 96
+        },
+        {
+          "key": "da-ga",
+          "status": "error",
+          "messages": 0,
+          "results": 0,
+          "history": 0
+        },
+        {
+          "key": "sicbo-md5",
+          "status": "streaming",
+          "messages": 6,
+          "results": 1,
+          "history": 23
+        }
+      ]
+    }
+  ],
+  "games": [
+    {
+      "game": "bau-cua-loc-thu",
+      "name": "Bầu Cua Lộc Thú",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:01.327Z",
+      "lastEventAt": "2026-10-13T22:34:34.173Z",
+      "statusBeforeStop": "streaming",
+      "messages": 304,
+      "hasSnapshot": true,
+      "historyItems": 55,
+      "resultEvents": 3,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "bau-cua-loc-thu",
+      "gameId": 16,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://xdtl.azhkthg1.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 231,
+      "liveResults": 3,
+      "liveHistory": 106
+    },
+    {
+      "game": "bau-cua",
+      "name": "Bầu Cua",
+      "sourceRun": "native-final",
+      "firstEventAt": "2026-10-13T22:36:37.197Z",
+      "lastEventAt": "2026-10-13T22:37:40.553Z",
+      "statusBeforeStop": "streaming",
+      "messages": 43,
+      "hasSnapshot": true,
+      "historyItems": 25,
+      "resultEvents": 2,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "bau-cua",
+      "gameId": 12,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://wscard.azhkthg1.net/websocket3",
+      "liveStatus": "streaming",
+      "liveMessages": 109,
+      "liveResults": 3,
+      "liveHistory": 67
+    },
+    {
+      "game": "da-ga",
+      "name": "Đá Gà",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:02.517Z",
+      "lastEventAt": "2026-10-13T22:34:35.114Z",
+      "statusBeforeStop": "streaming",
+      "messages": 16,
+      "hasSnapshot": true,
+      "historyItems": 147,
+      "resultEvents": 0,
+      "sources": [
+        "https",
+        "https-history",
+        "wss"
+      ],
+      "lastError": null,
+      "key": "da-ga",
+      "gameId": 326,
+      "adapter": "cockfight",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "error",
+      "liveMessages": 0,
+      "liveResults": 0,
+      "liveHistory": 0
+    },
+    {
+      "game": "sicbo-md5",
+      "name": "Sicbo MD5 / Tài Phú",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:32:58.439Z",
+      "lastEventAt": "2026-10-13T22:34:16.474Z",
+      "statusBeforeStop": "streaming",
+      "messages": 7,
+      "hasSnapshot": true,
+      "historyItems": 21,
+      "resultEvents": 1,
+      "sources": [
+        "browser-decoded"
+      ],
+      "lastError": null,
+      "key": "sicbo-md5",
+      "gameId": 407,
+      "adapter": "sicbo",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 6,
+      "liveResults": 1,
+      "liveHistory": 23
+    },
+    {
+      "game": "sun-lan",
+      "name": "Sun Lân",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:00.609Z",
+      "lastEventAt": "2026-10-13T22:34:32.667Z",
+      "statusBeforeStop": "streaming",
+      "messages": 77,
+      "hasSnapshot": true,
+      "historyItems": 54,
+      "resultEvents": 2,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "sun-lan",
+      "gameId": 508,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://xgame.azhkthg1.net/qilin",
+      "liveStatus": "streaming",
+      "liveMessages": 69,
+      "liveResults": 2,
+      "liveHistory": 98
+    },
+    {
+      "game": "sun-phung",
+      "name": "Sun Phụng",
+      "sourceRun": "native-final",
+      "firstEventAt": "2026-10-13T22:36:37.619Z",
+      "lastEventAt": "2026-10-13T22:37:40.808Z",
+      "statusBeforeStop": "streaming",
+      "messages": 146,
+      "hasSnapshot": true,
+      "historyItems": 102,
+      "resultEvents": 2,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "sun-phung",
+      "gameId": 506,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://xgame.azhkthg1.net/sunphung",
+      "liveStatus": "streaming",
+      "liveMessages": 150,
+      "liveResults": 3,
+      "liveHistory": 194
+    },
+    {
+      "game": "sun-rong-ho",
+      "name": "Sun Rồng Hổ",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:00.714Z",
+      "lastEventAt": "2026-10-13T22:34:34.050Z",
+      "statusBeforeStop": "streaming",
+      "messages": 299,
+      "hasSnapshot": true,
+      "historyItems": 55,
+      "resultEvents": 3,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "sun-rong-ho",
+      "gameId": 507,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://xgame.azhkthg1.net/dragon-tiger",
+      "liveStatus": "streaming",
+      "liveMessages": 164,
+      "liveResults": 3,
+      "liveHistory": 98
+    },
+    {
+      "game": "sun-rong",
+      "name": "Sun Rồng",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:00.755Z",
+      "lastEventAt": "2026-10-13T22:34:33.838Z",
+      "statusBeforeStop": "streaming",
+      "messages": 164,
+      "hasSnapshot": true,
+      "historyItems": 124,
+      "resultEvents": 4,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "sun-rong",
+      "gameId": 501,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://xgame.azhkthg1.net/sunrong",
+      "liveStatus": "streaming",
+      "liveMessages": 117,
+      "liveResults": 4,
+      "liveHistory": 244
+    },
+    {
+      "game": "sun-the-thao",
+      "name": "Sun Thể Thao",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:00.936Z",
+      "lastEventAt": "2026-10-13T22:34:33.913Z",
+      "statusBeforeStop": "streaming",
+      "messages": 324,
+      "hasSnapshot": true,
+      "historyItems": 5,
+      "resultEvents": 5,
+      "sources": [
+        "https",
+        "wss"
+      ],
+      "lastError": null,
+      "key": "sun-the-thao",
+      "gameId": 300,
+      "adapter": "sport",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 623,
+      "liveResults": 1,
+      "liveHistory": 1
+    },
+    {
+      "game": "tai-xiu-live",
+      "name": "Tài Xỉu Live",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:00.536Z",
+      "lastEventAt": "2026-10-13T22:34:33.965Z",
+      "statusBeforeStop": "streaming",
+      "messages": 184,
+      "hasSnapshot": true,
+      "historyItems": 202,
+      "resultEvents": 2,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "tai-xiu-live",
+      "gameId": 305,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-taixiu-ls.azhkthg1.com/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 136,
+      "liveResults": 2,
+      "liveHistory": 402
+    },
+    {
+      "game": "tai-xiu",
+      "name": "Tài Xỉu",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:32:47.032Z",
+      "lastEventAt": "2026-10-13T22:34:33.846Z",
+      "statusBeforeStop": "streaming",
+      "messages": 195,
+      "hasSnapshot": true,
+      "historyItems": 103,
+      "resultEvents": 2,
+      "sources": [
+        "browser-wss"
+      ],
+      "lastError": null,
+      "key": "tai-xiu",
+      "gameId": null,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://websocket.azhkthg1.net/wsbinary",
+      "liveStatus": "streaming",
+      "liveMessages": 266,
+      "liveResults": 4,
+      "liveHistory": 204
+    },
+    {
+      "game": "volta",
+      "name": "Volta",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:02.516Z",
+      "lastEventAt": "2026-10-13T22:34:34.257Z",
+      "statusBeforeStop": "streaming",
+      "messages": 523,
+      "hasSnapshot": true,
+      "historyItems": 84,
+      "resultEvents": 24,
+      "sources": [
+        "https",
+        "https-history",
+        "wss"
+      ],
+      "lastError": null,
+      "key": "volta",
+      "gameId": 313,
+      "adapter": "volta",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 70,
+      "liveResults": 42,
+      "liveHistory": 102
+    },
+    {
+      "game": "voltas",
+      "name": "VoltaS",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:02.765Z",
+      "lastEventAt": "2026-10-13T22:34:34.573Z",
+      "statusBeforeStop": "streaming",
+      "messages": 136,
+      "hasSnapshot": true,
+      "historyItems": 81,
+      "resultEvents": 2,
+      "sources": [
+        "https",
+        "https-history",
+        "wss"
+      ],
+      "lastError": null,
+      "key": "voltas",
+      "gameId": 325,
+      "adapter": "voltas",
+      "enabled": true,
+      "endpoint": null,
+      "liveStatus": "streaming",
+      "liveMessages": 102,
+      "liveResults": 2,
+      "liveHistory": 96
+    },
+    {
+      "game": "xoc-dia-live",
+      "name": "Xóc Đĩa Live",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:00.151Z",
+      "lastEventAt": "2026-10-13T22:34:33.986Z",
+      "statusBeforeStop": "streaming",
+      "messages": 188,
+      "hasSnapshot": true,
+      "historyItems": 202,
+      "resultEvents": 2,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "xoc-dia-live",
+      "gameId": 306,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://ws-xocdia-ls.azhkthg1.com/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 178,
+      "liveResults": 2,
+      "liveHistory": 402
+    },
+    {
+      "game": "xoc-dia-tu-linh",
+      "name": "Xóc Đĩa Tứ Linh - Hoàng Kim Long",
+      "sourceRun": "verified-run",
+      "firstEventAt": "2026-10-13T22:33:01.043Z",
+      "lastEventAt": "2026-10-13T22:34:34.242Z",
+      "statusBeforeStop": "streaming",
+      "messages": 362,
+      "hasSnapshot": true,
+      "historyItems": 55,
+      "resultEvents": 3,
+      "sources": [
+        "wss"
+      ],
+      "lastError": null,
+      "key": "xoc-dia-tu-linh",
+      "gameId": 14,
+      "adapter": "ws",
+      "enabled": true,
+      "endpoint": "wss://xdtl.azhkthg1.net/websocket",
+      "liveStatus": "streaming",
+      "liveMessages": 255,
+      "liveResults": 2,
+      "liveHistory": 86
+    },
+    {
+      "key": "c5-rong-ho-live",
+      "name": "Rồng Hổ Live (C5)",
+      "gameId": 320,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://dragon-api.streamingtp.com/ws?gameId=dt_314&tableId=314",
+      "liveStatus": "streaming",
+      "liveMessages": 95,
+      "liveResults": 22,
+      "liveHistory": 42
+    },
+    {
+      "key": "c5-xoc-dia-live",
+      "name": "Xóc Đĩa Live (C5)",
+      "gameId": 321,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://xocdia-api.streamingtp.com/ws?gameId=xd_77786&tableId=77786",
+      "liveStatus": "streaming",
+      "liveMessages": 173,
+      "liveResults": 109,
+      "liveHistory": 217
+    },
+    {
+      "key": "c5-sicbo-live",
+      "name": "Sicbo Live (C5)",
+      "gameId": 322,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783",
+      "liveStatus": "streaming",
+      "liveMessages": 171,
+      "liveResults": 106,
+      "liveHistory": 211
+    },
+    {
+      "key": "c5-bau-cua-live",
+      "name": "Bầu Cua Live (C5)",
+      "gameId": 323,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://baucua-api.streamingtp.com/ws?tableId=77784&gameId=bc_77784",
+      "liveStatus": "streaming",
+      "liveMessages": 179,
+      "liveResults": 108,
+      "liveHistory": 215
+    },
+    {
+      "key": "c5-baccarat-live",
+      "name": "Baccarat Live (C5)",
+      "gameId": 324,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://baccarat-api.streamingtp.com/ws?tableId=77778&gameId=bacca_77778",
+      "liveStatus": "streaming",
+      "liveMessages": 90,
+      "liveResults": 13,
+      "liveHistory": 25
+    },
+    {
+      "key": "c5-tai-xiu-jackpot",
+      "name": "Tài Xỉu Jackpot (C5)",
+      "gameId": 327,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://api.streamingtp.com/ws?gameId=sb_77782&tableId=77782",
+      "liveStatus": "streaming",
+      "liveMessages": 165,
+      "liveResults": 108,
+      "liveHistory": 215
+    },
+    {
+      "key": "c5-baccarat-long-bao",
+      "name": "Baccarat Long Bảo (C5)",
+      "gameId": 328,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://api.streamingtp.com/ws?tableId=77779&gameId=bacca_77779",
+      "liveStatus": "streaming",
+      "liveMessages": 117,
+      "liveResults": 51,
+      "liveHistory": 101
+    },
+    {
+      "key": "c5-xoc-dia-jackpot",
+      "name": "Xóc Đĩa Jackpot (C5)",
+      "gameId": 329,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://xocdia-api.streamingtp.com/ws?tableId=77785&gameId=xd_77785",
+      "liveStatus": "streaming",
+      "liveMessages": 172,
+      "liveResults": 109,
+      "liveHistory": 217
+    },
+    {
+      "key": "c5-roulette-live",
+      "name": "Roulette (C5)",
+      "gameId": 435,
+      "adapter": "c5live",
+      "enabled": true,
+      "endpoint": "wss://roulette-bw-api.streamingtp.com/ws?tableId=77886&gameId=lctp_roulette_77886",
+      "liveStatus": "streaming",
+      "liveMessages": 167,
+      "liveResults": 105,
+      "liveHistory": 210
+    }
+  ],
+  "limitations": [
+    "Đá Gà có snapshot và 147 mục thống kê trong lần kiểm tra, chưa quan sát phiên settled mới nên resultEvents=0.",
+    "Sun Thể Thao: bóng đá sportId=1; kết quả tích lũy khi có sự kiện kết thúc, chưa lấy toàn bộ lịch sử server.",
+    "Sicbo dùng mô hình đã giải mã trong Chromium, chưa hỗ trợ codec Socket.IO binary độc lập.",
+    "Các phòng Tứ Linh khác có cấu hình chọn phòng; lần chạy này kiểm chứng Hoàng Kim Long.",
+    "Lịch sử một số game thiếu mã phiên. Token và phiên đăng nhập chỉ nằm cục bộ, không đi kèm repo.",
+    "Da Ga (326): API HTTP cofibeui.sportb2.com bi Cloudflare chan automation (403); mo bang Chromium headed thi qua duoc Cloudflare nhung provider tra 418 \"Service currently in maintenance\" (2026-12-14) nen chua lay duoc playerId de mo WS feed. Trang thai loi duoc bao ro trong data/da-ga.json."
+  ]
+}

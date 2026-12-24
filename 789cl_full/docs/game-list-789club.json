@@ -1,0 +1,800 @@
+{
+  "verifiedAt": "2026-12-14",
+  "source": "Lobby sau khi dang nhap that bang trinh duyet trong 789cl (browser-login): localStorage X_GAME_CONFIG.availableGames va cac node ico_* trong scene \"game\". Khong ghi credential/token vao file nay.",
+  "webDomain": "https://play.789club.hamburg/",
+  "brand": "789.club",
+  "totalInConfig": 61,
+  "enabledInLobby": 58,
+  "disabledInLobby": [
+    {
+      "gameID": 332,
+      "prefabName": "data/prefabs/ico_c5-sicbowar",
+      "type": 2
+    },
+    {
+      "gameID": 15,
+      "prefabName": "data/prefabs/ico_rongho",
+      "type": 1
+    },
+    {
+      "gameID": 13,
+      "prefabName": "data/prefabs/ico_blackjack",
+      "type": 2
+    }
+  ],
+  "coveredByThisProject": [
+    {
+      "key": "tai-xiu",
+      "name": "Tài Xỉu",
+      "gameId": 100,
+      "prefabName": "data/prefabs/ico_taixiu",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 80,
+      "liveResults": 2,
+      "liveHistory": 202,
+      "webTile": "TÀI XỈU"
+    },
+    {
+      "key": "tai-xiu-live",
+      "name": "Tài Xỉu Live",
+      "gameId": 305,
+      "prefabName": "data/prefabs/ico_tx-livestream",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 123,
+      "liveResults": 2,
+      "liveHistory": 377,
+      "webTile": "TÀI XỈU LIVE"
+    },
+    {
+      "key": "sun-phung",
+      "name": "Sun Phụng (IronMan)",
+      "gameId": 506,
+      "prefabName": "data/prefabs/ico_sunphung",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 129,
+      "liveResults": 2,
+      "liveHistory": 195,
+      "webTile": "IRON MAN (AVIATOR)"
+    },
+    {
+      "key": "sun-rong",
+      "name": "Sun Rồng",
+      "gameId": 501,
+      "prefabName": "data/prefabs/ico_superdragonball",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 108,
+      "liveResults": 3,
+      "liveHistory": 243,
+      "webTile": "NGỌC RỒNG"
+    },
+    {
+      "key": "sun-rong-ho",
+      "name": "Sun Rồng Hổ",
+      "gameId": 507,
+      "prefabName": "data/prefabs/ico_rongsunho",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 113,
+      "liveResults": 4,
+      "liveHistory": 99,
+      "webTile": "RỒNG X HỔ"
+    },
+    {
+      "key": "xoc-dia-live",
+      "name": "Xóc Đĩa Live",
+      "gameId": 306,
+      "prefabName": "data/prefabs/ico_xd-livestream",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 124,
+      "liveResults": 1,
+      "liveHistory": 372,
+      "webTile": "XÓC ĐĨA LIVE"
+    },
+    {
+      "key": "xoc-dia-tu-linh",
+      "name": "Xóc Đĩa Con Mực",
+      "gameId": 14,
+      "prefabName": "data/prefabs/ico_xocdia-tulinh",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 252,
+      "liveResults": 2,
+      "liveHistory": 95,
+      "webTile": "XÓC ĐĨA CON MỰC"
+    },
+    {
+      "key": "bau-cua-loc-thu",
+      "name": "Bầu Cua Lộc Thú",
+      "gameId": 16,
+      "prefabName": "data/prefabs/ico_baucualocthu",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 14,
+      "liveResults": 3,
+      "liveHistory": 106,
+      "webTile": "BẦU CUA BIG5"
+    },
+    {
+      "key": "bau-cua",
+      "name": "Bầu Cua",
+      "gameId": 12,
+      "prefabName": "data/prefabs/ico_baucua",
+      "adapter": "ws",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 117,
+      "liveResults": 3,
+      "liveHistory": 67,
+      "webTile": null
+    },
+    {
+      "key": "c5-rong-ho-live",
+      "name": "Rồng Hổ Live (C5)",
+      "gameId": 320,
+      "prefabName": "data/prefabs/ico_c5-rongho-livestream",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 91,
+      "liveResults": 64,
+      "liveHistory": 125,
+      "webTile": "RỒNG HỔ LIVE"
+    },
+    {
+      "key": "c5-xoc-dia-live",
+      "name": "Xóc Đĩa Live (C5)",
+      "gameId": 321,
+      "prefabName": "data/prefabs/ico_c5-xocdialive",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 170,
+      "liveResults": 137,
+      "liveHistory": 273,
+      "webTile": "XÓC ĐĨA LIVE (C5)"
+    },
+    {
+      "key": "c5-sicbo-live",
+      "name": "Sicbo Live (C5)",
+      "gameId": 322,
+      "prefabName": "data/prefabs/ico_c5-sicbo-livestream",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 166,
+      "liveResults": 130,
+      "liveHistory": 259,
+      "webTile": "SICBO LIVE"
+    },
+    {
+      "key": "c5-bau-cua-live",
+      "name": "Bầu Cua Live (C5)",
+      "gameId": 323,
+      "prefabName": "data/prefabs/ico_c5-baucua-livestream",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 179,
+      "liveResults": 131,
+      "liveHistory": 261,
+      "webTile": "BẦU CUA LIVE"
+    },
+    {
+      "key": "c5-baccarat-live",
+      "name": "Baccarat Live (C5)",
+      "gameId": 324,
+      "prefabName": "data/prefabs/ico_c5-bacc-livestream",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 88,
+      "liveResults": 47,
+      "liveHistory": 92,
+      "webTile": "BACCARAT LIVE"
+    },
+    {
+      "key": "c5-tai-xiu-jackpot",
+      "name": "Tài Xỉu Jackpot (C5)",
+      "gameId": 327,
+      "prefabName": "data/prefabs/ico_c5-taixiujackpot",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 159,
+      "liveResults": 130,
+      "liveHistory": 259,
+      "webTile": "TÀI XỈU (jackpot)"
+    },
+    {
+      "key": "c5-baccarat-long-bao",
+      "name": "Baccarat Long Bảo (C5)",
+      "gameId": 328,
+      "prefabName": "data/prefabs/ico_c5-baclongbao",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 111,
+      "liveResults": 47,
+      "liveHistory": 93,
+      "webTile": "Baccarat LONG BAO LIVE"
+    },
+    {
+      "key": "c5-xoc-dia-jackpot",
+      "name": "Xóc Đĩa Jackpot (C5)",
+      "gameId": 329,
+      "prefabName": "data/prefabs/ico_c5-xocdiajackpot",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 171,
+      "liveResults": 137,
+      "liveHistory": 273,
+      "webTile": "XÓC DĨA (jackpot)"
+    },
+    {
+      "key": "c5-roulette-live",
+      "name": "Roulette (C5)",
+      "gameId": 435,
+      "prefabName": "data/prefabs/ico_c5-roullet",
+      "adapter": "c5live",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 165,
+      "liveResults": 121,
+      "liveHistory": 242,
+      "webTile": "ROULETTE LIVE"
+    },
+    {
+      "key": "sun-the-thao",
+      "name": "Sun Thể Thao",
+      "gameId": 300,
+      "prefabName": "data/prefabs/ico_sb",
+      "adapter": "sport",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 597,
+      "liveResults": 2,
+      "liveHistory": 2,
+      "webTile": "THỂ THAO"
+    },
+    {
+      "key": "volta",
+      "name": "Volta",
+      "gameId": 313,
+      "prefabName": "data/prefabs/ico_volta",
+      "adapter": "volta",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 932,
+      "liveResults": 44,
+      "liveHistory": 124,
+      "webTile": "VOLTA"
+    },
+    {
+      "key": "da-ga",
+      "name": "Đá Gà",
+      "gameId": 326,
+      "prefabName": "data/prefabs/ico_sbdaga",
+      "adapter": "cockfight",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "error",
+      "liveMessages": 0,
+      "liveResults": 0,
+      "liveHistory": 0,
+      "webTile": "ĐÁ GÀ"
+    },
+    {
+      "key": "sicbo-md5",
+      "name": "Sicbo MD5 / Tài Phú",
+      "gameId": 407,
+      "prefabName": "data/prefabs/ico_sicbo",
+      "adapter": "sicbo",
+      "enabledInProject": true,
+      "enabledInLobby": true,
+      "liveStatus": "streaming",
+      "liveMessages": 8,
+      "liveResults": 2,
+      "liveHistory": 18,
+      "webTile": "SICBO"
+    }
+  ],
+  "enabledInLobbyButNotCovered": [
+    {
+      "gameID": 400,
+      "prefabName": "data/prefabs/ico_banca",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 425,
+      "prefabName": "data/prefabs/ico_duangua_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 444,
+      "prefabName": "data/prefabs/ico_ninetails_mtk",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 445,
+      "prefabName": "data/prefabs/ico_kysi_mtk",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 446,
+      "prefabName": "data/prefabs/ico_tangbong3d_mtk",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 428,
+      "prefabName": "data/prefabs/ico_tbmt_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 417,
+      "prefabName": "data/prefabs/ico_lanhailoc_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 401,
+      "prefabName": "data/prefabs/ico_aladin_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 416,
+      "prefabName": "data/prefabs/ico_axie_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 414,
+      "prefabName": "data/prefabs/ico_trutien_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 0,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 218,
+      "prefabName": "data/prefabs/ico_slot_avenger",
+      "gameDisplayName": null,
+      "type": 3,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 202,
+      "prefabName": "data/prefabs/ico_kimcuong",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 199,
+      "prefabName": "data/prefabs/ico_mnpk",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 217,
+      "prefabName": "data/prefabs/ico_slot-haitac",
+      "gameDisplayName": null,
+      "type": 3,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 1001,
+      "prefabName": "data/prefabs/ico_s_thethao",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 1002,
+      "prefabName": "data/prefabs/ico_a_thethao",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 205,
+      "prefabName": "data/prefabs/ico_slot_thuycung",
+      "gameDisplayName": null,
+      "type": 3,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 219,
+      "prefabName": "data/prefabs/ico_dragonball",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 206,
+      "prefabName": "data/prefabs/ico_caothap",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 204,
+      "prefabName": "data/prefabs/ico_justiceleague",
+      "gameDisplayName": null,
+      "type": 3,
+      "position": 1,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 1,
+      "prefabName": "data/prefabs/ico_TLMN",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 8,
+      "prefabName": "data/prefabs/ico_phom",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 2,
+      "prefabName": "data/prefabs/ico_sam",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 4,
+      "prefabName": "data/prefabs/ico_maubinh",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 9,
+      "prefabName": "data/prefabs/ico_xocdia",
+      "gameDisplayName": "Bầu Cua",
+      "type": 1,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 6,
+      "prefabName": "data/prefabs/ico_Poker",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 5,
+      "prefabName": "data/prefabs/ico_Lieng",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 7,
+      "prefabName": "data/prefabs/ico_xito",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 423,
+      "prefabName": "data/prefabs/ico_xispiderman_mitek",
+      "gameDisplayName": "Xizach Spiderman",
+      "type": 1,
+      "position": 3,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 429,
+      "prefabName": "data/prefabs/ico_spiderman_mitek",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 2,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 303,
+      "prefabName": "data/prefabs/ico_lodesieutoc",
+      "gameDisplayName": "Lô Đề Nhanh",
+      "type": 1,
+      "position": 4,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 302,
+      "prefabName": "data/prefabs/ico_lode",
+      "gameDisplayName": null,
+      "type": 1,
+      "position": 4,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 250,
+      "prefabName": "data/prefabs/ico_evo-live",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 4,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 251,
+      "prefabName": "data/prefabs/ico_via-live",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 4,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 252,
+      "prefabName": "data/prefabs/ico_sexy-live",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 4,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    },
+    {
+      "gameID": 253,
+      "prefabName": "data/prefabs/ico_vivo-live",
+      "gameDisplayName": null,
+      "type": 2,
+      "position": 4,
+      "note": "Co trong lobby 789club sau dang nhap nhung khong nam trong tap game cua project; chua co adapter duoc xac nhan live."
+    }
+  ],
+  "screenshotCrossCheck": {
+    "date": "2026-12-14",
+    "source": "4 anh lobby do nguoi dung gui (tab ALL dang cuon + grid LIVE, chi thay mot phan danh sach). Doi chieu theo ten tile, prefab ico_* va jackpot hien thi (khop gan dung voi jackpot doc tu scene luc probe).",
+    "conclusion": "Danh sach gameID trong docs khop voi tile tren web. Khac biet: (1) tile promo/quang cao khong phai game; (2) ten tile khac ten noi bo config o vai game (NGOC RONG=501, XOC DIA CON MUC=14, BAU CUA BIG5=16, BAN CA=400, IRON MAN=506); (3) game 14 dung plugin SD_ConMucPlugin; (4) cap nhat 2026-12-14: 9 game C5 livestream va Sicbo 407 da duoc bo sung adapter va kiem chung live, cac tile C5 tren anh chuyen trang thai covered.",
+    "tiles": [
+      {
+        "webTile": "TÊN MIỀN CHÍNH THỨC 789CLUB.HAMBURG",
+        "gameID": null,
+        "prefabName": null,
+        "status": "promo"
+      },
+      {
+        "webTile": "BẮN CÁ",
+        "gameID": 400,
+        "prefabName": "data/prefabs/ico_banca",
+        "status": "not-covered"
+      },
+      {
+        "webTile": "THỂ THAO",
+        "gameID": 300,
+        "prefabName": "data/prefabs/ico_sb",
+        "status": "covered"
+      },
+      {
+        "webTile": "IRON MAN (AVIATOR)",
+        "gameID": 506,
+        "prefabName": "data/prefabs/ico_sunphung",
+        "status": "covered"
+      },
+      {
+        "webTile": "NGỌC RỒNG",
+        "gameID": 501,
+        "prefabName": "data/prefabs/ico_superdragonball",
+        "status": "covered"
+      },
+      {
+        "webTile": "RỒNG X HỔ",
+        "gameID": 507,
+        "prefabName": "data/prefabs/ico_rongsunho",
+        "status": "covered"
+      },
+      {
+        "webTile": "JOHN TERRY - ĐẠI SỨ 789.CLUB",
+        "gameID": null,
+        "prefabName": null,
+        "status": "promo"
+      },
+      {
+        "webTile": "VOLTA",
+        "gameID": 313,
+        "prefabName": "data/prefabs/ico_volta",
+        "status": "covered"
+      },
+      {
+        "webTile": "SICBO (tile Deadpool)",
+        "gameID": 407,
+        "prefabName": "data/prefabs/ico_sicbo",
+        "status": "covered"
+      },
+      {
+        "webTile": "TÀI XỈU",
+        "gameID": 100,
+        "prefabName": "data/prefabs/ico_taixiu",
+        "status": "covered"
+      },
+      {
+        "webTile": "XÓC ĐĨA CON MỰC",
+        "gameID": 14,
+        "prefabName": "data/prefabs/ico_xocdia-tulinh",
+        "status": "covered"
+      },
+      {
+        "webTile": "BẦU CUA BIG5",
+        "gameID": 16,
+        "prefabName": "data/prefabs/ico_baucualocthu",
+        "status": "covered"
+      },
+      {
+        "webTile": "RỒNG X HỔ - RA MẮT CƯỢC THẢ GA",
+        "gameID": 507,
+        "prefabName": "data/prefabs/ico_rongsunho",
+        "status": "covered"
+      },
+      {
+        "webTile": "ĐUA NGỰA",
+        "gameID": 425,
+        "prefabName": "data/prefabs/ico_duangua_mitek",
+        "status": "not-covered"
+      },
+      {
+        "webTile": "TÀI XỈU LIVE",
+        "gameID": 305,
+        "prefabName": "data/prefabs/ico_tx-livestream",
+        "status": "covered"
+      },
+      {
+        "webTile": "XÓC ĐĨA LIVE ($121,282,008)",
+        "gameID": 306,
+        "prefabName": "data/prefabs/ico_xd-livestream",
+        "status": "covered"
+      },
+      {
+        "webTile": "ĐÁ GÀ",
+        "gameID": 326,
+        "prefabName": "data/prefabs/ico_sbdaga",
+        "status": "covered"
+      },
+      {
+        "webTile": "BẦU CUA LIVE",
+        "gameID": 323,
+        "prefabName": "data/prefabs/ico_c5-baucua-livestream",
+        "status": "covered"
+      },
+      {
+        "webTile": "RỒNG HỔ LIVE",
+        "gameID": 320,
+        "prefabName": "data/prefabs/ico_c5-rongho-livestream",
+        "status": "covered"
+      },
+      {
+        "webTile": "NẠP RÚT TỰ DO... CHẲNG LO VỀ THUẾ",
+        "gameID": null,
+        "prefabName": null,
+        "status": "promo"
+      },
+      {
+        "webTile": "BACCARAT LIVE",
+        "gameID": 324,
+        "prefabName": "data/prefabs/ico_c5-bacc-livestream",
+        "status": "covered"
+      },
+      {
+        "webTile": "SICBO LIVE",
+        "gameID": 322,
+        "prefabName": "data/prefabs/ico_c5-sicbo-livestream",
+        "status": "covered"
+      },
+      {
+        "webTile": "Baccarat LONG BAO LIVE",
+        "gameID": 328,
+        "prefabName": "data/prefabs/ico_c5-baclongbao",
+        "status": "covered"
+      },
+      {
+        "webTile": "ROULETTE (tile bị cắt cạnh phải)",
+        "gameID": 435,
+        "prefabName": "data/prefabs/ico_c5-roullet",
+        "status": "covered"
+      },
+      {
+        "webTile": "XÓC DĨA jackpot ($183,931,750)",
+        "gameID": 329,
+        "prefabName": "data/prefabs/ico_c5-xocdiajackpot",
+        "status": "covered"
+      },
+      {
+        "webTile": "TÀI XỈU jackpot ($100,271,400)",
+        "gameID": 327,
+        "prefabName": "data/prefabs/ico_c5-taixiujackpot",
+        "status": "covered"
+      },
+      {
+        "webTile": "XÓC ĐĨA LIVE (ở grid LIVE, không thấy jackpot)",
+        "gameID": null,
+        "prefabName": null,
+        "status": "ambiguous"
+      },
+      {
+        "webTile": "Tile anime bị cắt cạnh phải ($251,4...)",
+        "gameID": null,
+        "prefabName": null,
+        "status": "ambiguous"
+      }
+    ]
+  }
+}
