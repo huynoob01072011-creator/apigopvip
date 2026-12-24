@@ -1,0 +1,545 @@
+{
+  "observedDate": "2026-12-16",
+  "website": "https://play.b52.promo/?app_id=B52",
+  "scope": "Cau hinh B52 lay tu bundle frontend, lobby sau dang nhap that va frame thuc te cua tung ban. Khong ghi credential/token that vao docs.",
+  "authentication": [
+    {
+      "method": "POST",
+      "url": "https://bfivegwlog.gwtenkges.com/user/login.aspx",
+      "contentType": "application/json",
+      "body": "{\"username\",\"password\",\"app_id\":\"b52.promo\",\"os\",\"device\",\"browser\",\"fg\",\"version\",\"aff_id\"}",
+      "usage": "Dang nhap HTTP thuan; token nam o data[0].token (35 ky tu) va duoc dung lam accessToken cho moi socket."
+    },
+    {
+      "method": "POST",
+      "url": "https://api.wsmt8g.cc/v2/auth/token/login",
+      "contentType": "application/x-www-form-urlencoded",
+      "body": "token={accessToken}&device={os,platform,browser,browserVersion,language,ssid}",
+      "usage": "Doi token B52 lay token provider eno cho C5 va Ktek (data.userId, data.token)."
+    }
+  ],
+  "providers": {
+    "ws-minigame": {
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "login": "[1,\"MiniGame\",\"\",\"\",{\"agentId\":\"1\",\"accessToken\":\"<token>\",\"reconnect\":false}]",
+      "subscribe": "[\"6\",\"MiniGame\",\"<plugin>\",{\"cmd\":<subscribe>}]",
+      "ping": "[\"7\",\"MiniGame\",\"1\",<n>] moi 5 giay",
+      "payload": "[5,{...}]"
+    },
+    "c5": {
+      "url": "wss://<providerHost>/ws?token=<providerToken>&tableId=<table>&gameId=<agent>",
+      "frames": {
+        "100": "snapshot + history[]",
+        "101": "trang thai van",
+        "104": "ket qua",
+        "211": "yeu cau lich su",
+        "216": "yeu cau lich su ngay"
+      }
+    },
+    "ktek": {
+      "url": "wss://ws06.wsmt8g.cc/socket.io/?token=<providerToken>&sv=v5&env=portal&games=all&ssid=<ssid>&EIO=3&transport=websocket",
+      "services": {
+        "3996": "Sicbo Phuong Hoang"
+      },
+      "note": "Mot socket/provider token moi account; chi giu Sicbo vi Rong Ho 3989 va Super Baccarat 3992 chi day history/resultHistory, khong co ket qua tung van."
+    },
+    "sport": {
+      "setting": "https://gali.sb21.net/setting?agentId=13",
+      "markets": "<feed>/event/get-event-market?lang=vi&agentId=13&days=2&isLive=true|false&sportId=1"
+    },
+    "volta": {
+      "setting": "https://gali.sb21.net/volta/setting?agentId=13",
+      "state": "<expose>/volta?lang=vi&agentId=13",
+      "history": "<expose>/volta/history?check-total=true&fromDate=<ISO>&index=0&matchType=4&size=30&timezoneOffset=-420"
+    }
+  },
+  "games": [
+    {
+      "key": "tai-xiu",
+      "name": "Tài Xỉu",
+      "gameId": 100,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "taixiuPlugin",
+      "subscriptions": [
+        {
+          "cmd": 1005
+        }
+      ],
+      "snapshotCommands": [
+        1005
+      ],
+      "resultCommands": [
+        1003,
+        1004
+      ],
+      "cmdRanges": [
+        [
+          1000,
+          1099
+        ]
+      ]
+    },
+    {
+      "key": "tai-xiu-md5",
+      "name": "Tài Xỉu MD5",
+      "gameId": 101,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "taixiuKCBPlugin",
+      "subscriptions": [
+        {
+          "cmd": 2000
+        }
+      ],
+      "snapshotCommands": [
+        2000,
+        2005
+      ],
+      "resultCommands": [
+        2006
+      ],
+      "cmdRanges": [
+        [
+          2000,
+          2099
+        ]
+      ]
+    },
+    {
+      "key": "xoc-dia-mini",
+      "name": "Xóc Đĩa Mini",
+      "gameId": 103,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "shakeDiskPlugin",
+      "subscriptions": [
+        {
+          "cmd": 3000
+        }
+      ],
+      "snapshotCommands": [
+        3000,
+        3005
+      ],
+      "resultCommands": [
+        3006
+      ],
+      "cmdRanges": [
+        [
+          3000,
+          3099
+        ]
+      ]
+    },
+    {
+      "key": "keno-mini",
+      "name": "Keno Mini",
+      "gameId": 106,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "kenoPlugin",
+      "subscriptions": [
+        {
+          "cmd": 8000
+        }
+      ],
+      "snapshotCommands": [
+        8000,
+        8005
+      ],
+      "resultCommands": [
+        8006
+      ],
+      "cmdRanges": [
+        [
+          8000,
+          8099
+        ]
+      ]
+    },
+    {
+      "key": "bau-cua-mini",
+      "name": "Bầu Cua Mini",
+      "gameId": 118,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "gourdCrabMiniPlugin",
+      "subscriptions": [
+        {
+          "cmd": 9000
+        }
+      ],
+      "snapshotCommands": [
+        9000,
+        9005
+      ],
+      "resultCommands": [
+        9006
+      ],
+      "cmdRanges": [
+        [
+          9000,
+          9099
+        ]
+      ]
+    },
+    {
+      "key": "tai-xiu-7",
+      "name": "Tài Xỉu 7",
+      "gameId": 119,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "taixiuSevenPlugin",
+      "subscriptions": [
+        {
+          "cmd": 11000
+        }
+      ],
+      "snapshotCommands": [
+        11000,
+        11005
+      ],
+      "resultCommands": [
+        11006
+      ],
+      "cmdRanges": [
+        [
+          11000,
+          11099
+        ]
+      ]
+    },
+    {
+      "key": "tai-xiu-777",
+      "name": "Tài Xỉu 777",
+      "gameId": 200,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "taixiuSevenMiniPlugin",
+      "subscriptions": [
+        {
+          "cmd": 12000
+        }
+      ],
+      "snapshotCommands": [
+        12000,
+        12005
+      ],
+      "resultCommands": [
+        12006
+      ],
+      "cmdRanges": [
+        [
+          12000,
+          12099
+        ]
+      ]
+    },
+    {
+      "key": "tai-xiu-baccarat",
+      "name": "Tài Xỉu Baccarat",
+      "gameId": 117,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "taixiuBaccaratPlugin",
+      "subscriptions": [
+        {
+          "cmd": 13000
+        }
+      ],
+      "snapshotCommands": [
+        13000,
+        13005
+      ],
+      "resultCommands": [
+        13006
+      ],
+      "cmdRanges": [
+        [
+          13000,
+          13099
+        ]
+      ]
+    },
+    {
+      "key": "aviator",
+      "name": "Aviator",
+      "gameId": 221,
+      "adapter": "ws",
+      "url": "wss://minybordergs.weskb5gams.net/websocket",
+      "zone": "MiniGame",
+      "plugin": "aviatorPlugin",
+      "subscriptions": [
+        {
+          "cmd": 100000,
+          "f": true
+        }
+      ],
+      "snapshotCommands": [
+        100000,
+        100005
+      ],
+      "resultCommands": [
+        100007
+      ],
+      "cmdRanges": [
+        [
+          100000,
+          100099
+        ]
+      ]
+    },
+    {
+      "key": "c5-rong-ho-live",
+      "name": "Rồng Hổ Live (C5)",
+      "gameId": 314,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "dragon-api.streamingtp.com",
+      "providerGameId": "dt_314",
+      "tableId": "314",
+      "openRequests": []
+    },
+    {
+      "key": "c5-xoc-dia-live",
+      "name": "Xóc Đĩa Live (C5)",
+      "gameId": 77786,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "xocdia-api.streamingtp.com",
+      "providerGameId": "xd_77786",
+      "tableId": "77786",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "xd_77786",
+          "tableId": "77786"
+        }
+      ]
+    },
+    {
+      "key": "c5-xoc-dia-jackpot",
+      "name": "Xóc Đĩa Jackpot (C5)",
+      "gameId": 77785,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "xocdia-api.streamingtp.com",
+      "providerGameId": "xd_77785",
+      "tableId": "77785",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "xd_77785",
+          "tableId": "77785"
+        }
+      ]
+    },
+    {
+      "key": "c5-sicbo-live",
+      "name": "Sicbo Live (C5)",
+      "gameId": 77783,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "sicbo-api.streamingtp.com",
+      "providerGameId": "sb_77783",
+      "tableId": "77783",
+      "openRequests": [
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "sb_77783",
+          "tableId": "77783"
+        }
+      ]
+    },
+    {
+      "key": "c5-tai-xiu-jackpot",
+      "name": "Tài Xỉu Jackpot (C5)",
+      "gameId": 77782,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "api.streamingtp.com",
+      "providerGameId": "sb_77782",
+      "tableId": "77782",
+      "openRequests": []
+    },
+    {
+      "key": "c5-bau-cua-live",
+      "name": "Bầu Cua Live (C5)",
+      "gameId": 77784,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "baucua-api.streamingtp.com",
+      "providerGameId": "bc_77784",
+      "tableId": "77784",
+      "openRequests": [
+        {
+          "code": 211,
+          "gameId": "bc_77784",
+          "tableId": "77784"
+        },
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "bc_77784",
+          "tableId": "77784"
+        }
+      ]
+    },
+    {
+      "key": "c5-baccarat-live",
+      "name": "Baccarat Live (C5)",
+      "gameId": 77778,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "baccarat-api.streamingtp.com",
+      "providerGameId": "bacca_77778",
+      "tableId": "77778",
+      "openRequests": [
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "bacca_77778",
+          "tableId": "77778"
+        }
+      ]
+    },
+    {
+      "key": "c5-baccarat-long-bao",
+      "name": "Baccarat Long Bảo (C5)",
+      "gameId": 77779,
+      "adapter": "c5live",
+      "snapshotCommands": [
+        100,
+        101
+      ],
+      "resultCommands": [
+        104
+      ],
+      "providerHost": "api.streamingtp.com",
+      "providerGameId": "bacca_77779",
+      "tableId": "77779",
+      "openRequests": [
+        {
+          "code": 216,
+          "type": "day",
+          "date": "TODAY",
+          "gameId": "bacca_77779",
+          "tableId": "77779"
+        }
+      ]
+    },
+    {
+      "key": "sicbo-phuong-hoang",
+      "name": "Sicbo Phượng Hoàng",
+      "gameId": 3996,
+      "adapter": "sicbo",
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "serviceId": "3996"
+    },
+    {
+      "key": "the-thao",
+      "name": "Thể Thao (K+)",
+      "gameId": 1004,
+      "adapter": "sport",
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "agentId": 13
+    },
+    {
+      "key": "volta-md5",
+      "name": "Volta MD5",
+      "gameId": 22025,
+      "adapter": "volta",
+      "snapshotCommands": [],
+      "resultCommands": [],
+      "agentId": 13
+    }
+  ],
+  "httpApi": [
+    {
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "method": "GET",
+      "path": "/games"
+    },
+    {
+      "method": "GET",
+      "path": "/games/:key"
+    },
+    {
+      "method": "GET",
+      "path": "/games/:key/latest"
+    },
+    {
+      "method": "GET",
+      "path": "/games/:key/snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/games/:key/history?limit=100"
+    },
+    {
+      "method": "GET",
+      "path": "/games/:key/results?limit=100"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B52 API — dữ liệu trực tiếp</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --green:#3fb950; --yellow:#d29922; --red:#f85149; --blue:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; padding:16px 20px; border-bottom:1px solid var(--border); background:var(--panel); }
+  h1 { margin:0; font-size:18px; }
+  h2 { margin:0 0 10px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  #meta { color:var(--muted); font-size:13px; }
+  main { display:grid; gap:20px; padding:20px; max-width:1200px; margin:0 auto; }
+  .endpoints { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:8px; }
+  .endpoints a, .endpoints .ep { display:block; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--panel); color:var(--text); text-decoration:none; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; }
+  .endpoints a:hover, .endpoints .ep:hover { border-color:var(--blue); }
+  .endpoints small { display:block; color:var(--muted); font-family:inherit; margin-top:2px; }
+  .games { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+  .card { padding:12px; border:1px solid var(--border); border-radius:8px; background:var(--panel); cursor:pointer; text-align:left; color:inherit; font:inherit; }
+  .card:hover, .card.active { border-color:var(--blue); }
+  .card .name { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:600; }
+  .card .key { color:var(--muted); font-family:ui-monospace,Consolas,monospace; font-size:12px; margin-top:2px; }
+  .card .stats { color:var(--muted); font-size:12px; margin-top:6px; }
+  .badge { padding:1px 8px; border-radius:999px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; background:#21262d; color:var(--muted); }
+  .badge.streaming { background:rgba(63,185,80,.15); color:var(--green); }
+  .badge.starting { background:rgba(210,153,34,.15); color:var(--yellow); }
+  .badge.stopped { background:#21262d; color:var(--muted); }
+  .detail { border:1px solid var(--border); border-radius:8px; background:var(--panel); }
+  .detail[hidden] { display:none; }
+  .detail-head { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:12px 14px; border-bottom:1px solid var(--border); }
+  .detail-head strong { font-size:15px; }
+  .detail-head .muted { color:var(--muted); font-size:12.5px; }
+  .error-text { color:var(--red); font-size:12.5px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; padding:10px 14px; border-bottom:1px solid var(--border); align-items:center; }
+  .tabs button { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:4px 10px; cursor:pointer; font:inherit; font-size:12.5px; }
+  .tabs button.active { background:#1f6feb33; border-color:var(--blue); color:var(--blue); }
+  .tabs label { margin-left:auto; color:var(--muted); font-size:12.5px; }
+  .tabs select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:3px 6px; font:inherit; font-size:12.5px; }
+  pre { margin:0; padding:14px; max-height:520px; overflow:auto; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; white-space:pre-wrap; word-break:break-word; }
+  .empty { padding:20px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>789club API</h1>
+  <span id="meta">Đang tải…</span>
+</header>
+<main>
+  <section>
+    <h2>API đang chạy</h2>
+    <div class="endpoints">
+      <a href="/health">GET /health<small>Trạng thái server, danh sách game, lỗi lưu trữ</small></a>
+      <a href="/games">GET /games<small>Mọi game đang chạy và trạng thái stream</small></a>
+      <div class="ep">GET /games/{key}<small>Toàn bộ state: latest, snapshot, history, results</small></div>
+      <div class="ep">GET /games/{key}/latest<small>Frame mới nhất nhận được</small></div>
+      <div class="ep">GET /games/{key}/snapshot<small>Snapshot gần nhất</small></div>
+      <div class="ep">GET /games/{key}/history?limit=100<small>Lịch sử phiên/kết quả đã gom</small></div>
+      <div class="ep">GET /games/{key}/results?limit=100<small>Kết quả đã quan sát</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Game đang chạy và dữ liệu</h2>
+    <div class="games" id="games"><div class="empty">Đang tải…</div></div>
+  </section>
+
+  <section class="detail" id="detail" hidden>
+    <div class="detail-head">
+      <strong id="detail-title"></strong>
+      <span id="detail-status"></span>
+      <span class="muted" id="detail-info"></span>
+      <span class="error-text" id="detail-error"></span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="latest" class="active">latest</button>
+      <button data-tab="snapshot">snapshot</button>
+      <button data-tab="history">history</button>
+      <button data-tab="results">results</button>
+      <button data-tab="state">toàn bộ state</button>
+      <label>limit <select id="limit"><option>20</option><option selected>100</option><option>500</option><option>2000</option></select></label>
+    </div>
+    <pre id="detail-body">—</pre>
+  </section>
+</main>
+<script>
+const state = { selected: null, tab: 'latest', limit: 100, busy: false };
+const $ = (selector) => document.querySelector(selector);
+
+const fmtTime = (value) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('vi-VN');
+};
+
+const fmtAgo = (value) => {
+  if (!value) return '—';
+  const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
+  if (!Number.isFinite(seconds)) return '—';
+  if (seconds < 60) return seconds + 's trước';
+  if (seconds < 3600) return Math.round(seconds / 60) + 'm trước';
+  return Math.round(seconds / 3600) + 'h trước';
+};
+
+const badge = (status) => {
+  const span = document.createElement('span');
+  span.className = 'badge ' + (status || 'stopped');
+  span.textContent = status || 'unknown';
+  return span;
+};
+
+async function getJson(url) {
+  const response = await fetch(url, { cache: 'no-store' });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || response.status + ' ' + response.statusText);
+  return body;
+}
+
+function renderGames(games) {
+  const container = $('#games');
+  container.replaceChildren();
+  if (!games.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'Chưa có game nào được khởi tạo.';
+    container.append(empty);
+    return;
+  }
+  for (const game of games) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card' + (state.selected === game.key ? ' active' : '');
+    card.addEventListener('click', () => {
+      state.selected = game.key;
+      renderGames(games);
+      renderDetail();
+    });
+
+    const name = document.createElement('div');
+    name.className = 'name';
+    const title = document.createElement('span');
+    title.textContent = game.name || game.key;
+    name.append(title, badge(game.status));
+
+    const key = document.createElement('div');
+    key.className = 'key';
+    key.textContent = game.key;
+
+    const stats = document.createElement('div');
+    stats.className = 'stats';
+    stats.textContent = game.messages + ' frame · cập nhật ' + fmtAgo(game.lastDataAt);
+
+    card.append(name, key, stats);
+    card.title = game.error ? 'Lỗi: ' + game.error : 'Bấm để xem dữ liệu';
+    container.append(card);
+  }
+}
+
+async function renderDetail() {
+  const panel = $('#detail');
+  if (!state.selected) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const key = state.selected;
+  let url = '/games/' + encodeURIComponent(key);
+  if (state.tab !== 'state' && state.tab !== 'latest' && state.tab !== 'snapshot') {
+    url += '/' + state.tab + '?limit=' + state.limit;
+  }
+  let payload;
+  try {
+    payload = await getJson(url);
+  } catch (error) {
+    $('#detail-title').textContent = key;
+    $('#detail-status').replaceChildren();
+    $('#detail-info').textContent = '';
+    $('#detail-error').textContent = 'Lỗi: ' + error.message;
+    $('#detail-body').textContent = '—';
+    return;
+  }
+
+  const meta = state.tab === 'state' ? payload : { game: payload.game, status: payload.status, lastDataAt: payload.lastDataAt };
+  $('#detail-title').textContent = meta.game || meta.name || key;
+  $('#detail-status').replaceChildren(badge(meta.status));
+  $('#detail-info').textContent = 'cập nhật ' + fmtTime(meta.lastDataAt);
+  $('#detail-error').textContent = payload.error ? 'Lỗi: ' + payload.error : '';
+
+  let body;
+  if (state.tab === 'state') body = payload;
+  else if (state.tab === 'latest' || state.tab === 'snapshot') body = payload[state.tab];
+  else body = payload.data;
+  $('#detail-body').textContent = body === undefined || body === null ? 'Chưa có dữ liệu.' : JSON.stringify(body, null, 2);
+}
+
+async function refresh() {
+  if (state.busy) return;
+  state.busy = true;
+  try {
+    const games = await getJson('/games');
+    renderGames(games);
+    const streaming = games.filter((game) => game.status === 'streaming').length;
+    let storage = '';
+    try {
+      const health = await getJson('/health');
+      if (health.storageError) storage = ' · lỗi lưu trữ: ' + health.storageError;
+    } catch (error) {
+      storage = ' · lỗi /health: ' + error.message;
+    }
+    $('#meta').textContent = games.length + ' game · ' + streaming + ' đang stream' + storage + ' · tự cập nhật mỗi 3 giây';
+    await renderDetail();
+  } catch (error) {
+    $('#meta').textContent = 'Không gọi được API: ' + error.message;
+  } finally {
+    state.busy = false;
+  }
+}
+
+$('#tabs').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-tab]');
+  if (!button) return;
+  state.tab = button.dataset.tab;
+  for (const item of document.querySelectorAll('#tabs button')) item.classList.toggle('active', item === button);
+  renderDetail();
+});
+
+$('#limit').addEventListener('change', (event) => {
+  state.limit = Number(event.target.value);
+  renderDetail();
+});
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

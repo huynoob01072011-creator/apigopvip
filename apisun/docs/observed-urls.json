@@ -1,0 +1,1810 @@
+{
+  "observedDate": "2026-10-13",
+  "description": "URL quan sát khi mở các game. Bao gồm script/config, API, WSS và playlist video; loại file ảnh/âm thanh/segment video. Stage là lúc quan sát, có thể chứa lưu lượng nền của game trước. Chỉ ghi URL/method/status, không header, cookie hoặc body đăng nhập. Tham số động dùng placeholder. URL quan sát bổ sung không đồng nghĩa collector gọi mọi URL này.",
+  "count": 157,
+  "urls": [
+    {
+      "method": "GET",
+      "url": "https://iuvtr.sb21.net/?link=%7Blink%7D&skip=%7Bskip%7D",
+      "type": "document",
+      "observedStages": [
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/player.html?stream=%7Bstream%7D&name=%7Bname%7D&userToken=%7BuserToken%7D&muted=%7Bmuted%7D",
+      "type": "document",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://login.sunwin.review/auth/authorize?data=%7Bdata%7D",
+      "type": "document",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": [
+        302
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/?affId=Sunwin",
+      "type": "document",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/callback.html?code=%7Bcode%7D",
+      "type": "document",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/internal/livestream_page/phising_livestream_jstream_07w.html?stream-name=%7Bstream-name%7D&streamAccountId=%7BstreamAccountId%7D&jwtoken=%7Bjwtoken%7D&muted=%7Bmuted%7D&platform=%7Bplatform%7D&hasDealerName=%7BhasDealerName%7D",
+      "type": "document",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/internal/livestream_page/taixiulive_withautoplay_213_017d.html?stream-name=%7Bstream-name%7D&jwtoken=%7Bjwtoken%7D&isMuted=%7BisMuted%7D",
+      "type": "document",
+      "observedStages": [
+        "tai_xiu_live"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://livecast.azhkthg1.net/api/director/subscribe",
+      "type": "fetch",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://login.sunwin.review/auth/token",
+      "type": "fetch",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/cocos-js/assets/bullet.wasm-c98527b6.wasm",
+      "type": "fetch",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/import-map.e34b5.json",
+      "type": "fetch",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.jsdelivr.net/npm/@millicast/sdk@0.3.2/dist/millicast.umd.min.js",
+      "type": "script",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/js-polyfills/0.1.42/polyfill.min.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://fpnpmcdn.net/v3/Fk5tI1HTLRTImCP6fBqw/loader_v3.12.13.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://iuvtr.sb21.net/js/main.e873a68a.js",
+      "type": "script",
+      "observedStages": [
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/livestream.30958361.js",
+      "type": "script",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/livestream.6ee3b242.js",
+      "type": "script",
+      "observedStages": [
+        "sun_phung"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/livestream.8045004f.js",
+      "type": "script",
+      "observedStages": [
+        "startup",
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/livestream.9d949bdc.js",
+      "type": "script",
+      "observedStages": [
+        "login"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/livestream.e3f90166.js",
+      "type": "script",
+      "observedStages": [
+        "tai_xiu_live"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://livecast.azhkthg1.net/player.58d11ee5.js",
+      "type": "script",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://static.cloudflareinsights.com/beacon.min.js/v4bc70e2c01a94c73b74392e4234840661791215815920",
+      "type": "script",
+      "observedStages": [
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net//bundles/base-6060629ed1c0276f7a4eb804cd659228/index.d6c47.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/aviator-5daba08081063a798e365a29453e48f3/index.320d4.js",
+      "type": "script",
+      "observedStages": [
+        "sun_phung"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/base-emotions-77c9071a660eb20130bac6924b96657d/index.7e587.js",
+      "type": "script",
+      "observedStages": [
+        "sun-rong",
+        "tai_xiu_live"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/cc-common-e2b95cd5202fd42989e4ac3921bb5903/index.f5ae0.js",
+      "type": "script",
+      "observedStages": [
+        "sicbo-md5"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/cc30-sicbo-taiphu-3979-4f40c105b5ae0d0343f81b004805fe6f/index.ce008.js",
+      "type": "script",
+      "observedStages": [
+        "sicbo-md5"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/dual-2c21d7a69321b77211f96fb4a5a97410/index.3c5d2.js",
+      "type": "script",
+      "observedStages": [
+        "sun-rong",
+        "tai_xiu_live"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/ico-game-pack-0cbda3c2ef81b667f23b131e3578dd27/index.14bdb.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/ico-game-pack-high-res-ba308787a3fdd10e49d793e212533e3d/index.eb1bb.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/lobby-7d78d2224ce12f6d8d4477fa3cc2abf1/index.a620a.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/minigame-efa4267d3cc77317217c77c72e727ece/index.06e63.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/mock-f59769917cb74a3aa97feecd74fb2ad6/index.86b71.js",
+      "type": "script",
+      "observedStages": [
+        "sicbo-md5"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/qilin_game-59a0ab32821ace49ac1b74a9a392e898/index.11b5c.js",
+      "type": "script",
+      "observedStages": [
+        "sun_lan"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/sportbook-14752d464a92ccb7f234a7072b2e6ffb/index.7f7bf.js",
+      "type": "script",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/superdragonball-01869341a06fd6468d07449a4db975d8/index.87c23.js",
+      "type": "script",
+      "observedStages": [
+        "sun-rong"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/tai_xiu_livestream-ac19a82a8246628efbcde3c014ff2391/index.81d3c.js",
+      "type": "script",
+      "observedStages": [
+        "tai_xiu_live"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/tx-xingau-anim-3a6a27b38ef0c8522738d5c7dc79dfad/index.c96e6.js",
+      "type": "script",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/volta_balance-aad733ce4801acb6758bdb0835923de6/index.51114.js",
+      "type": "script",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://staticmt.net/bundles/volta_game-accfd1bea9616ea98e736baf6296f2e3/index.f2880.js",
+      "type": "script",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/application.e07a7.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/internal/index.50043.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/main/index.9ad79.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/resources/index.d0e07.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/callback.umd.js",
+      "type": "script",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/cocos-js/bullet.wasm-d0d367ee.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/cocos-js/cc.a63a8.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/cocos-js/instantiated-b88ef168.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/index.f5b8b.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/internal/livestream_page/nanoplayer.4.min.js",
+      "type": "script",
+      "observedStages": [
+        "tai_xiu_live"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/lib/common360-v1-251610-1334.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/lib/howler.min.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/cc-release-rng/cc30-co-up-7993/scripts/lib/backup-resolution7993.94e10.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/plugins/events.c282e.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/plugins/hasBinary.6e382.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/plugins/hashmap.6ac6f.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/plugins/lodash.min.3c379.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/plugins/msgpack.min.c9a87.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/assets/bundles/miteks/plugins/socket.io.c0533.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/chunks/bundle.e8631.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/polyfills.bundle.5adbf.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/system.bundle.692e9.js",
+      "type": "script",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "WS",
+      "url": "wss://antensun.sb21.net/ws?clientId=sun&token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://bintu-h5live-secure.nanocosmos.de/h5live/authstream?url=%7Burl%7D&stream=%7Bstream%7D&cid=%7Bcid%7D&pid=%7Bpid%7D&flags=%7Bflags%7D&jwtoken=%7Bjwtoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "tai_xiu_live"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://livearena.azhkthg1.net/lobby?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://livecast.azhkthg1.net/ws/dolby-sdk/{streamSession}?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://novoba.sb21.net/?token=%7Btoken%7D&playerId=%7BplayerId%7D",
+      "type": "websocket",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://novoga.sb21.net/?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://volsocket.sb21.net/?token=%7Btoken%7D&playerId=%7BplayerId%7D",
+      "type": "websocket",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://websocket.azhkthg1.net/wsbinary?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://ws-lby.azhkthg1.net/wsbinary?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "login",
+        "sicbo-md5",
+        "startup"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://ws-taixiu-ls.azhkthg1.com/websocket?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "tai_xiu_live"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://wsg03.wsktnus8.net/socket.io/?token=%7Btoken%7D&sv=v5&env=portal&games=all&ssid=%7Bssid%7D&EIO=3&transport=websocket&t=%7Bt%7D",
+      "type": "websocket",
+      "observedStages": [
+        "sicbo-md5"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://wssport.azhkthg1.com/websocket?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "sun-the-thao",
+        "volta",
+        "voltas"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://xgame.azhkthg1.net/qilin",
+      "type": "websocket",
+      "observedStages": [
+        "sun_lan"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://xgame.azhkthg1.net/sunphung",
+      "type": "websocket",
+      "observedStages": [
+        "sun_phung"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "WS",
+      "url": "wss://xgame.azhkthg1.net/sunrong?token=%7Btoken%7D",
+      "type": "websocket",
+      "observedStages": [
+        "sun-rong"
+      ],
+      "statuses": []
+    },
+    {
+      "method": "POST",
+      "url": "https://api.azhkthg1.net/et/v1/event-tracking",
+      "type": "xhr",
+      "observedStages": [
+        "login",
+        "sicbo-md5",
+        "startup",
+        "sun-rong",
+        "sun-the-thao",
+        "sun_lan",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://api.azhkthg1.net/id",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://api.azhkthg1.net/id?command=getTime",
+      "type": "xhr",
+      "observedStages": [
+        "login",
+        "sicbo-md5",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://api.azhkthg1.net/id?command=loginAccessToken",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5",
+        "sun-the-thao",
+        "sun_lan",
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://api.azhkthg1.net/sa?command=fetchBanner",
+      "type": "xhr",
+      "observedStages": [
+        "login",
+        "sicbo-md5",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://api.fpjs.io/xridvya/qAo6p?q=%7Bq%7D",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://api.wsktnus8.net/v2/auth/token/login",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://api100.azhkthg1.net/gameapi/public/event/tasks",
+      "type": "xhr",
+      "observedStages": [
+        "login",
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://api100.azhkthg1.net/gameapi/public/jackpot/all",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://api100.azhkthg1.net/gameapi/public/livestream/auth-stream",
+      "type": "xhr",
+      "observedStages": [
+        "login",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://cfg.azhkthg1.com/acs?command=get-bid&distId=%7BdistId%7D&versionId=%7BversionId%7D&platformId=%7BplatformId%7D&appId=%7BappId%7D",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://cfg.azhkthg1.com/distributor?command=regdis&bundle=%7Bbundle%7D&appName=%7BappName%7D",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5",
+        "startup",
+        "sun-the-thao",
+        "sun_phung",
+        "tai_xiu_live",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-17339feb34b74526b17efe215c55b048/Default/HLS/1-17339feb34b74526b17efe215c55b048.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-17339feb34b74526b17efe215c55b048/Default/HLS/1-17339feb34b74526b17efe215c55b048_360.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-17339feb34b74526b17efe215c55b048/Default/HLS/1-17339feb34b74526b17efe215c55b048_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-17339feb34b74526b17efe215c55b048/Default/HLS/1-17339feb34b74526b17efe215c55b048_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-98fb6621d8234e34b7cdddb7c40fa1fc/Default/HLS/1-98fb6621d8234e34b7cdddb7c40fa1fc.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-98fb6621d8234e34b7cdddb7c40fa1fc/Default/HLS/1-98fb6621d8234e34b7cdddb7c40fa1fc_360.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-98fb6621d8234e34b7cdddb7c40fa1fc/Default/HLS/1-98fb6621d8234e34b7cdddb7c40fa1fc_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-98fb6621d8234e34b7cdddb7c40fa1fc/Default/HLS/1-98fb6621d8234e34b7cdddb7c40fa1fc_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-a6e146755dd14257a62245ab07c2523b/Default/HLS/1-a6e146755dd14257a62245ab07c2523b.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-a6e146755dd14257a62245ab07c2523b/Default/HLS/1-a6e146755dd14257a62245ab07c2523b_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-a6e146755dd14257a62245ab07c2523b/Default/HLS/1-a6e146755dd14257a62245ab07c2523b_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-b09aad4299784e13bfff9cebeac5db16/Default/HLS/1-b09aad4299784e13bfff9cebeac5db16.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-b09aad4299784e13bfff9cebeac5db16/Default/HLS/1-b09aad4299784e13bfff9cebeac5db16_360.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-b09aad4299784e13bfff9cebeac5db16/Default/HLS/1-b09aad4299784e13bfff9cebeac5db16_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-b09aad4299784e13bfff9cebeac5db16/Default/HLS/1-b09aad4299784e13bfff9cebeac5db16_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-bd619134dcc04178b4a4bb0a912300ef/Default/HLS/1-bd619134dcc04178b4a4bb0a912300ef.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-bd619134dcc04178b4a4bb0a912300ef/Default/HLS/1-bd619134dcc04178b4a4bb0a912300ef_360.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-bd619134dcc04178b4a4bb0a912300ef/Default/HLS/1-bd619134dcc04178b4a4bb0a912300ef_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-bd619134dcc04178b4a4bb0a912300ef/Default/HLS/1-bd619134dcc04178b4a4bb0a912300ef_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-c5d4bea75bb34f4eb65117acb73a8c63/Default/HLS/1-c5d4bea75bb34f4eb65117acb73a8c63.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-c5d4bea75bb34f4eb65117acb73a8c63/Default/HLS/1-c5d4bea75bb34f4eb65117acb73a8c63_360.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-c5d4bea75bb34f4eb65117acb73a8c63/Default/HLS/1-c5d4bea75bb34f4eb65117acb73a8c63_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-c5d4bea75bb34f4eb65117acb73a8c63/Default/HLS/1-c5d4bea75bb34f4eb65117acb73a8c63_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-d35e0b1dd4da41079181ad45ea306b35/Default/HLS/1-d35e0b1dd4da41079181ad45ea306b35.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-d35e0b1dd4da41079181ad45ea306b35/Default/HLS/1-d35e0b1dd4da41079181ad45ea306b35_360.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-d35e0b1dd4da41079181ad45ea306b35/Default/HLS/1-d35e0b1dd4da41079181ad45ea306b35_540.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://dnlip1cre71kt.cloudfront.net/1-d35e0b1dd4da41079181ad45ea306b35/Default/HLS/1-d35e0b1dd4da41079181ad45ea306b35_audio.m3u8",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/event/get-event-market?agentId=32&token=%7Btoken%7D&days=2&isLive=false&sportId=1",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/event/hot?agentId=32&token=%7Btoken%7D&sportId=1",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/event/outright?agentId=32&token=%7Btoken%7D&days=2&isLive=false&sportId=1",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/setting?agentId=32",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/user/getBalanceUser?token=%7Btoken%7D",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/user/getUserByToken?token=%7Btoken%7D",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://gali.sb21.net/volta/setting?agentId=32",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://iuvtr.sb21.net/cdn-cgi/rum",
+      "type": "xhr",
+      "observedStages": [
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        204
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/dev-yon/web_s_config/refs/heads/main/swebv363.json?_=%7B_%7D",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jamesgreenmango/configs/master/appConfig_sls_s_v2.json",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jamesgreenmango/configs/master/sb.json",
+      "type": "xhr",
+      "observedStages": [
+        "sun-the-thao",
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://sport.azhkthg1.com/?command=get-token",
+      "type": "xhr",
+      "observedStages": [
+        "sicbo-md5",
+        "sun-the-thao",
+        "volta",
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/agents/123/settings",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/events",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/jackpot?gameId=%7BgameId%7D",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/statistics",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/statistics/player",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/streaming/get-live-link/366278/?brand=%7Bbrand%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/streaming/get-live-link/366279/?brand=%7Bbrand%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/streaming/get-live-link/366280/?brand=%7Bbrand%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/streaming/get-live-link/366281/?brand=%7Bbrand%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/user/?token=%7Btoken%7D",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/user/balance",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/user/getBalanceUser?token=%7Btoken%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/user/getUserByToken?token=%7Btoken%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/user?token=%7Btoken%7D",
+      "type": "xhr",
+      "observedStages": [
+        "voltas"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/history?fromDate=%7BfromDate%7D&timezoneOffset=-420&matchType=4&size=20",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics/2008/366278",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics/2008/366279",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics/2008/366280",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics/2008/366281",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics/2008/366282",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta/statistics/player?eventId=%7BeventId%7D",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://volui.sb21.net/volta-be-ui/volta?agentId=32&token=%7Btoken%7D&days=1&isLive=true",
+      "type": "xhr",
+      "observedStages": [
+        "volta"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/internal/config.50043.json",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/internal/import/0f/0fdc5f3ec.4c52a.json",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/main/config.9ad79.json",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/main/import/0c/0cb3c0473.0af4e.json",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/assets/resources/config.d0e07.json",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "https://web.sunwin.republican/src/settings.e23e7.json",
+      "type": "xhr",
+      "observedStages": [
+        "startup"
+      ],
+      "statuses": [
+        200
+      ]
+    }
+  ]
+}

@@ -1,1 +1,4 @@
 *_session.json
+**/.env
+**/sessions/
+*.out

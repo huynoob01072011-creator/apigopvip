@@ -1,0 +1,25 @@
+{
+  "name": "b52-api-data-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "B52 browser-login game data collector: Chromium login form, MiniGame WebSocket, C5 live tables, Ktek eno tables, sport and volta.",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/cli.js",
+    "login": "node --env-file-if-exists=.env src/cli.js login",
+    "test": "node --test",
+    "check": "node --check src/cli.js",
+    "games": "node src/cli.js games",
+    "docs": "node docs/generate-endpoints.mjs && node docs/generate-validation.mjs"
+  },
+  "dependencies": {
+    "@msgpack/msgpack": "^3.1.3",
+    "https-proxy-agent": "^7.0.6",
+    "playwright": "1.64.0",
+    "undici": "^7.16.0",
+    "ws": "^8.18.3"
+  }
+}

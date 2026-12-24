@@ -1,0 +1,557 @@
+{
+  "generatedAt": "2026-12-16T10:43:12.695Z",
+  "command": "node --env-file=.env src/cli.js --games all --duration 200",
+  "login": "Chromium form login (b52)",
+  "dataDirectory": "data",
+  "summary": {
+    "total": 20,
+    "streaming": 20,
+    "withResults": 19,
+    "errors": 0
+  },
+  "games": [
+    {
+      "key": "tai-xiu",
+      "name": "Tài Xỉu",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 294,
+      "lastDataAt": "2026-12-16T10:00:55.277Z",
+      "results": 3,
+      "normalizedResults": 3,
+      "lastResult": {
+        "sessionId": 3087124,
+        "command": 1003,
+        "result": {
+          "dice": [
+            6,
+            6,
+            5
+          ],
+          "total": 17,
+          "taiXiu": "tai",
+          "chanLe": "le",
+          "triple": false,
+          "md5": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "tai-xiu-md5",
+      "name": "Tài Xỉu MD5",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 208,
+      "lastDataAt": "2026-12-16T10:00:55.400Z",
+      "results": 3,
+      "normalizedResults": 3,
+      "lastResult": {
+        "sessionId": 2269222,
+        "command": 2006,
+        "result": {
+          "dice": [
+            4,
+            1,
+            4
+          ],
+          "total": 9,
+          "taiXiu": "xiu",
+          "chanLe": "le",
+          "triple": false,
+          "md5": "66635de57712441865d8a8057c05d8893264dbf4e6bd41d163fbe0bdbf44d7f9"
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "xoc-dia-mini",
+      "name": "Xóc Đĩa Mini",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 268,
+      "lastDataAt": "2026-12-16T10:00:50.528Z",
+      "results": 4,
+      "normalizedResults": 4,
+      "lastResult": {
+        "sessionId": 3092430,
+        "command": 3006,
+        "result": {
+          "red": 2,
+          "white": 2,
+          "coins": 4,
+          "chanLe": "chan"
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "keno-mini",
+      "name": "Keno Mini",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 137,
+      "lastDataAt": "2026-12-16T10:00:55.104Z",
+      "results": 4,
+      "normalizedResults": 4,
+      "lastResult": {
+        "sessionId": 3622530,
+        "command": 8006,
+        "result": {
+          "numbers": [
+            72,
+            75,
+            76,
+            66,
+            61,
+            8,
+            69,
+            49,
+            52,
+            2,
+            25,
+            1,
+            23,
+            9,
+            5,
+            43,
+            57,
+            22,
+            27,
+            74
+          ],
+          "count": 20
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "bau-cua-mini",
+      "name": "Bầu Cua Mini",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 190,
+      "lastDataAt": "2026-12-16T10:00:55.580Z",
+      "results": 4,
+      "normalizedResults": 4,
+      "lastResult": {
+        "sessionId": 952215,
+        "command": 9006,
+        "result": {
+          "dice": [
+            0,
+            0,
+            1
+          ],
+          "faces": [
+            "bau",
+            "bau",
+            "cua"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "tai-xiu-7",
+      "name": "Tài Xỉu 7",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 162,
+      "lastDataAt": "2026-12-16T10:00:55.178Z",
+      "results": 5,
+      "normalizedResults": 5,
+      "lastResult": {
+        "sessionId": 913232,
+        "command": 11006,
+        "result": {
+          "dice": [
+            1,
+            3
+          ],
+          "total": 4,
+          "taiXiu": "xiu",
+          "chanLe": "chan",
+          "md5": "888acc9242eb21202bcb5ef01bb0ac2f"
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "tai-xiu-777",
+      "name": "Tài Xỉu 777",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 171,
+      "lastDataAt": "2026-12-16T10:00:55.334Z",
+      "results": 5,
+      "normalizedResults": 5,
+      "lastResult": {
+        "sessionId": 748212,
+        "command": 12006,
+        "result": {
+          "dice": [
+            1,
+            5
+          ],
+          "total": 6,
+          "taiXiu": "xiu",
+          "chanLe": "chan",
+          "md5": "1725721c8ff2e02cd4b3802291ca6dab",
+          "miniSlot": [
+            4,
+            1
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "tai-xiu-baccarat",
+      "name": "Tài Xỉu Baccarat",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 126,
+      "lastDataAt": "2026-12-16T10:00:55.753Z",
+      "results": 4,
+      "normalizedResults": 4,
+      "lastResult": {
+        "sessionId": 296443,
+        "command": 13006,
+        "result": {
+          "player": [
+            3,
+            6,
+            3
+          ],
+          "banker": [
+            5,
+            1,
+            4
+          ],
+          "playerTotal": 2,
+          "bankerTotal": 0,
+          "winner": "player",
+          "natural": false,
+          "md5": "7054f92e22c4c04c77c7d5d6c2e2b029108fbfa1561e8d7b52f3c28639b2412a"
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "aviator",
+      "name": "Aviator",
+      "adapter": "ws",
+      "status": "streaming",
+      "messages": 631,
+      "lastDataAt": "2026-12-16T10:00:55.585Z",
+      "results": 7,
+      "normalizedResults": 7,
+      "lastResult": {
+        "sessionId": 6652662,
+        "command": 100007,
+        "result": {
+          "multiplier": 6.8,
+          "prize": 8954553,
+          "jackpot": 57921968
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-rong-ho-live",
+      "name": "Rồng Hổ Live (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 256,
+      "lastDataAt": "2026-12-16T10:00:55.054Z",
+      "results": 26,
+      "normalizedResults": 26,
+      "lastResult": {
+        "sessionId": 1072448,
+        "command": 104,
+        "result": {
+          "value": "tiger",
+          "state": "result",
+          "cards": {
+            "dragon": "1:3",
+            "tiger": "11:2"
+          },
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": null,
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-xoc-dia-live",
+      "name": "Xóc Đĩa Live (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 339,
+      "lastDataAt": "2026-12-16T10:00:54.982Z",
+      "results": 104,
+      "normalizedResults": 104,
+      "lastResult": {
+        "sessionId": 1046548,
+        "command": 104,
+        "result": {
+          "value": "2",
+          "state": "result",
+          "cards": null,
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": null,
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-xoc-dia-jackpot",
+      "name": "Xóc Đĩa Jackpot (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 345,
+      "lastDataAt": "2026-12-16T10:00:54.986Z",
+      "results": 104,
+      "normalizedResults": 104,
+      "lastResult": {
+        "sessionId": 909504,
+        "command": 104,
+        "result": {
+          "value": "1",
+          "state": "result",
+          "cards": null,
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": null,
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-sicbo-live",
+      "name": "Sicbo Live (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 330,
+      "lastDataAt": "2026-12-16T10:00:55.056Z",
+      "results": 103,
+      "normalizedResults": 103,
+      "lastResult": {
+        "sessionId": 887143,
+        "command": 104,
+        "result": {
+          "value": "256",
+          "state": "result",
+          "cards": null,
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": {
+            "pair:25": 25,
+            "pair:26": 10,
+            "points:12": 10
+          },
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-tai-xiu-jackpot",
+      "name": "Tài Xỉu Jackpot (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 275,
+      "lastDataAt": "2026-12-16T10:00:55.235Z",
+      "results": 103,
+      "normalizedResults": 103,
+      "lastResult": {
+        "sessionId": 597589,
+        "command": 104,
+        "result": {
+          "value": "2,3,6",
+          "state": null,
+          "cards": null,
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": null,
+          "jackpot": [
+            "1",
+            "6"
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-bau-cua-live",
+      "name": "Bầu Cua Live (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 371,
+      "lastDataAt": "2026-12-16T10:00:55.884Z",
+      "results": 104,
+      "normalizedResults": 104,
+      "lastResult": {
+        "sessionId": 911745,
+        "command": 104,
+        "result": {
+          "value": [
+            "deer",
+            "crab",
+            "shrimp"
+          ],
+          "state": "showResults",
+          "cards": null,
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": {
+            "chicken:1": 3,
+            "fish:3": 10
+          },
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-baccarat-live",
+      "name": "Baccarat Live (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 253,
+      "lastDataAt": "2026-12-16T10:00:55.034Z",
+      "results": 3,
+      "normalizedResults": 3,
+      "lastResult": {
+        "sessionId": 759832,
+        "command": 104,
+        "result": {
+          "value": "1-0-s3v2:s2v13:s1v13-s2v12:s4v3:s1v8-",
+          "state": "showResults",
+          "cards": {
+            "P": [
+              "s3v2",
+              "s2v13",
+              "s1v13"
+            ],
+            "B": [
+              "s2v12",
+              "s4v3",
+              "s1v8"
+            ]
+          },
+          "playerCards": null,
+          "bankerCards": null,
+          "multipliers": null,
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "c5-baccarat-long-bao",
+      "name": "Baccarat Long Bảo (C5)",
+      "adapter": "c5live",
+      "status": "streaming",
+      "messages": 231,
+      "lastDataAt": "2026-12-16T10:00:55.834Z",
+      "results": 26,
+      "normalizedResults": 26,
+      "lastResult": {
+        "sessionId": 279547,
+        "command": 104,
+        "result": {
+          "value": "s3v5-s3v7-s1v2|s1v13-s3v1-s1v7|banker::1.95-banker_dragon:dragon_4:2",
+          "state": "result",
+          "cards": null,
+          "playerCards": "s3v5-s3v7-s1v2",
+          "bankerCards": "s1v13-s3v1-s1v7",
+          "multipliers": {},
+          "jackpot": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "sicbo-phuong-hoang",
+      "name": "Sicbo Phượng Hoàng",
+      "adapter": "sicbo",
+      "status": "streaming",
+      "messages": 33,
+      "lastDataAt": "2026-12-16T10:04:53.027Z",
+      "results": 8,
+      "normalizedResults": 8,
+      "lastResult": {
+        "sessionId": "#4211522",
+        "command": "result",
+        "result": {
+          "dice": [
+            5,
+            5,
+            3
+          ],
+          "total": 13,
+          "score": 13,
+          "type": 3,
+          "keyR": null
+        }
+      },
+      "error": null
+    },
+    {
+      "key": "the-thao",
+      "name": "Thể Thao (K+)",
+      "adapter": "sport",
+      "status": "streaming",
+      "messages": 42,
+      "lastDataAt": "2026-12-16T10:00:55.114Z",
+      "results": 0,
+      "normalizedResults": 0,
+      "lastResult": null,
+      "error": null
+    },
+    {
+      "key": "volta-md5",
+      "name": "Volta MD5",
+      "adapter": "volta",
+      "status": "streaming",
+      "messages": 237,
+      "lastDataAt": "2026-12-16T10:00:46.164Z",
+      "results": 32,
+      "normalizedResults": 32,
+      "lastResult": {
+        "sessionId": 439471,
+        "command": "historical-result",
+        "result": {
+          "winner": "Atletico Madrid",
+          "proof": {
+            "7": 439471,
+            "h": "ecf98ab626c67a27afa978d047d3df52",
+            "r": "#🎁2Z#r9?🏆6Gf!Z+fX>|,*]Y_{1,0}_xP🚀🎲3RrRxtQf}67⚡^^j8sdGW3(6🔔q~`p$`"
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "singleGame": {
+    "apiFiles": 20,
+    "games": 20,
+    "covered": true
+  },
+  "tests": {
+    "command": "node --test",
+    "files": [
+      "test/core.test.js",
+      "test/browser-login.test.js",
+      "test/login-http.test.js",
+      "test/single-game.test.js"
+    ]
+  }
+}
