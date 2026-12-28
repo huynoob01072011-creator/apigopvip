@@ -82,12 +82,12 @@ GAMES_789: List[Dict[str, Any]] = [
     {
         "key": "789club-sicbo",
         "slug": "sicbo",
-        "name": "789Club Sicbo",
-        "adapter": "c5live",
-        "gameId": 322,
-        "providerGameId": "sb_77783",
-        "tableId": "77783",
-        "url": "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783",
+        "name": "789Club Sicbo MD5 / Tài Phú",
+        "adapter": "sicbo",
+        "gameId": 407,
+        "serviceId": "3986",
+        "api": "https://api.xeuigogo.info",
+        "url": "wss://wsg02.xeuigogo.info/socket.io/",
     },
 ]
 
@@ -606,6 +606,318 @@ class Club789GameSocket:
         self._stop.set()
 
 
+class Club789SicboClient:
+    """Socket.IO EIO=3 Sicbo MD5 / Tài Phú client (service 3986) — lấy đúng số phiên `gn` (#3052950)."""
+
+    DEFAULT_API = "https://api.xeuigogo.info"
+    DEFAULT_WS = "wss://wsg02.xeuigogo.info/socket.io/"
+    SERVICE_ID = "3986"
+
+    def __init__(self, get_access_token, max_history: int = 100) -> None:
+        self._get_access_token = get_access_token
+        self.max_history = max_history
+        self._lock = threading.RLock()
+        self._history: List[Dict[str, Any]] = []
+        self._seen_sessions = set()
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+        self.status = "idle"
+        self.last_error: Optional[str] = None
+        self.key_ab: Optional[str] = None
+        self.q52 = 1
+        self.last_ns = ""
+        self.joined = False
+        self.startup_sent = False
+        self.table_id: Optional[str] = None
+        self.session_id: Optional[int] = None
+        self.provider_token = ""
+        self.user_id = ""
+        self.ssid = ""
+
+    @staticmethod
+    def _parse_dice(raw: Any) -> Optional[Tuple[int, int, int]]:
+        if not raw or not isinstance(raw, str):
+            return None
+        head = raw.split(":", 1)[0].strip()
+        parts = [p for p in re.split(r"[,\-\s]+", head) if p]
+        if len(parts) == 3 and all(re.fullmatch(r"[1-6]", p) for p in parts):
+            return int(parts[0]), int(parts[1]), int(parts[2])
+        if re.fullmatch(r"[1-6]{3}", head):
+            return int(head[0]), int(head[1]), int(head[2])
+        return None
+
+    @staticmethod
+    def _state_code(cs: Any) -> Optional[int]:
+        try:
+            return int(str(cs or "").split(":", 1)[0])
+        except (TypeError, ValueError):
+            return None
+
+    def _encode_envelope(self, ev: str, payload: Dict[str, Any]) -> bytes:
+        import secrets
+        env = {"id": secrets.token_hex(16), "da": {"ev": ev, "da": payload, "v": 1}}
+        raw = json.dumps(env, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        key_bytes = (self.key_ab or "").encode("utf-8")
+        klen = len(key_bytes)
+        out = bytearray(len(raw) + 1)
+        out[0] = 4
+        for i, b in enumerate(raw):
+            out[i + 1] = b ^ key_bytes[i % klen]
+        return bytes(out)
+
+    def _decode_frame(self, data: bytes, prefer_sub: bool = False) -> Optional[Dict[str, Any]]:
+        if len(data) < 2 or data[0] != 4:
+            return None
+        payload = data[1:]
+        sub = bytes((b - 1) & 0xFF for b in payload)
+        xor = None
+        if self.key_ab:
+            kb = self.key_ab.encode("utf-8")
+            kl = len(kb)
+            xor = bytes(b ^ kb[i % kl] for i, b in enumerate(payload))
+        cands = [sub, xor] if prefer_sub else [xor, sub]
+        for c in cands:
+            if not c:
+                continue
+            try:
+                obj = json.loads(c.decode("utf-8"))
+                if isinstance(obj, dict) and isinstance(obj.get("da"), dict) and obj["da"].get("ev"):
+                    return obj
+            except Exception:
+                pass
+        return None
+
+    def _push_result(self, phien: Any, d1: int, d2: int, d3: int) -> None:
+        s = str(phien or "").strip().lstrip("#")
+        if not s.isdigit():
+            return
+        pval = int(s)
+        tong = d1 + d2 + d3
+        kq = "Bão" if (d1 == d2 == d3) else ("Tài" if tong >= 11 else "Xỉu")
+        item = {"ket_qua": kq, "phien": pval, "xuc_xac": f"{d1} + {d2} + {d3} = {tong}"}
+        with self._lock:
+            self._seen_sessions.add(pval)
+            self._history = [r for r in self._history if r.get("phien") != pval]
+            self._history.insert(0, item)
+            self._history.sort(key=lambda r: int(r["phien"]), reverse=True)
+            if len(self._history) > self.max_history:
+                self._history = self._history[: self.max_history]
+
+    def _provider_login(self, access_token: str) -> Tuple[str, str]:
+        import secrets
+        if not self.ssid:
+            self.ssid = secrets.token_hex(16)
+        device = json.dumps({
+            "os": "Windows", "osVersion": "", "platform": "DESKTOP_BROWSER",
+            "browser": "chrome", "browserVersion": "158.0.0.0", "language": "en", "ssid": self.ssid,
+        }, separators=(",", ":"))
+        origin = c789_origin().rstrip("/")
+        body = urllib.parse.urlencode({"token": access_token, "device": device})
+        res = http_request(
+            f"{self.DEFAULT_API}/v2/auth/token/login",
+            method="POST",
+            headers={
+                "Accept": "application/json",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Origin": origin,
+                "Referer": f"{origin}/",
+                "User-Agent": BROWSER_USER_AGENT,
+            },
+            body=body,
+            timeout_ms=15000,
+        )
+        parsed = json.loads(res.get("body") or "{}")
+        data = parsed.get("data") if isinstance(parsed.get("data"), dict) else {}
+        uid = data.get("userId")
+        tok = data.get("token") or access_token
+        if not uid:
+            raise RuntimeError(f"Sicbo {self.SERVICE_ID} provider login rejected (HTTP {res.get('status_code')})")
+        return str(tok), str(uid)
+
+    def _socket_url(self, token: str) -> str:
+        import secrets
+        t_raw = re.sub(r"[^a-zA-Z0-9]", "", base64.b64encode(secrets.token_bytes(4)).decode("ascii"))[:7]
+        params = {
+            "token": token, "sv": "v5", "env": "portal", "games": "all",
+            "ssid": self.ssid, "EIO": "3", "transport": "websocket", "t": t_raw or "abc1234",
+        }
+        return f"{self.DEFAULT_WS}?{urllib.parse.urlencode(params)}"
+
+    def _send_q52(self, ws: NativeWebSocket) -> None:
+        ws.send_now(f'451-{self.q52}["q52",{"p":1,"n":0}]')
+        self.q52 += 1
+
+    def _handle_snapshot(self, ws: NativeWebSocket, ev_name: str, payload: Any) -> None:
+        if not isinstance(payload, dict):
+            return
+        uinfo = payload.get("userInfo") if isinstance(payload.get("userInfo"), dict) else {}
+        tid = uinfo.get("tableId")
+        if not tid:
+            for k in payload.keys():
+                if re.fullmatch(r"\d{6,}", str(k)):
+                    tid = str(k)
+                    break
+        if tid:
+            self.table_id = str(tid)
+        table = payload.get(self.table_id) if self.table_id and isinstance(payload.get(self.table_id), dict) else None
+        if table is None and self.user_id and isinstance(payload.get(self.user_id), dict):
+            table = payload[self.user_id]
+        if table is None:
+            for v in payload.values():
+                if isinstance(v, dict) and ("gn" in v or "cs" in v or "tbId" in v):
+                    table = v
+                    break
+        if table is None:
+            table = payload
+
+        if ev_name == "nlr" and not self.joined and self.table_id and self.key_ab:
+            self.joined = True
+            self._send_q52(ws)
+            ws.send_now(f"40/p-{self.table_id}?token={self.provider_token}&sv=v5,")
+            ws.send_now(f"40/p-{self.SERVICE_ID}-notify?token={self.provider_token}&sv=v5,")
+            self.status = "live"
+
+        gn = table.get("gn") or table.get("sessionId")
+        if gn is not None and str(gn).isdigit():
+            self.session_id = int(str(gn))
+        st = self._state_code(table.get("cs"))
+        if st in (3, 4) and table.get("lhr") and self.session_id:
+            dice = self._parse_dice(table.get("lhr"))
+            if dice:
+                self._push_result(self.session_id, *dice)
+        if table.get("dr") and self.session_id:
+            dice = self._parse_dice(table.get("dr"))
+            if dice:
+                self._push_result(self.session_id, *dice)
+
+    def _run(self) -> None:
+        import secrets
+        attempt = 0
+        while not self._stop.is_set():
+            self.status = "connecting"
+            ws: Optional[NativeWebSocket] = None
+            try:
+                access_token = self._get_access_token()
+                if not access_token:
+                    raise RuntimeError("Chưa có accessToken để đăng nhập Sicbo")
+                self.provider_token, self.user_id = self._provider_login(access_token)
+                self.key_ab = None
+                self.q52 = 1
+                self.last_ns = ""
+                self.joined = False
+                self.startup_sent = False
+                origin = c789_origin().rstrip("/")
+                ws = NativeWebSocket(
+                    self._socket_url(self.provider_token),
+                    headers={"Origin": origin, "User-Agent": BROWSER_USER_AGENT},
+                    handshake_timeout_s=20.0,
+                )
+                ws.connect()
+                attempt = 0
+                self.status = "authenticating"
+                last_ping = time.monotonic()
+                while not self._stop.is_set() and not ws.closed:
+                    if time.monotonic() - last_ping >= 10.0:
+                        ws.send_now("2")
+                        last_ping = time.monotonic()
+                    for raw_data, is_bin in ws.poll_messages(wait_s=0.1):
+                        if is_bin:
+                            prefer_sub = bool(re.match(rf"^/p-{self.SERVICE_ID}", self.last_ns))
+                            decoded = self._decode_frame(raw_data, prefer_sub=prefer_sub)
+                            if not decoded:
+                                continue
+                            inner_da = decoded.get("da") or {}
+                            ev = inner_da.get("ev")
+                            pl = inner_da.get("da")
+                            if ev in ("nlr", "client-join-game-no-lobby-result"):
+                                self._handle_snapshot(ws, "nlr", pl)
+                            elif ev in ("tsu", "table-state-updated"):
+                                self._handle_snapshot(ws, "tsu", pl)
+                            elif ev == "pse" and isinstance(pl, dict):
+                                dice = self._parse_dice(pl.get("dr"))
+                                if dice and self.session_id:
+                                    self._push_result(self.session_id, *dice)
+                        else:
+                            text = raw_data.decode("utf-8", errors="replace")
+                            if text == "2":
+                                ws.send_now("3")
+                            elif text.startswith("0"):
+                                try:
+                                    hs = json.loads(text[1:])
+                                    if isinstance(hs.get("sid"), str) and len(hs["sid"]) >= 13:
+                                        self.key_ab = hs["sid"][9:13]
+                                except Exception:
+                                    pass
+                            elif text.startswith("45"):
+                                m = re.match(r"^45\d+-(?:\d+-)?(/p-[^,]+)", text)
+                                self.last_ns = m.group(1) if m else ""
+                            elif text.startswith("42["):
+                                try:
+                                    ev_arr = json.loads(text[2:])
+                                except Exception:
+                                    continue
+                                if isinstance(ev_arr, list) and ev_arr and ev_arr[0] == "socket-info" and len(ev_arr) > 1:
+                                    sid_val = (ev_arr[1] or {}).get("sId")
+                                    if isinstance(sid_val, str) and len(sid_val) >= 13:
+                                        self.key_ab = sid_val[9:13]
+                                    if self.key_ab and not self.startup_sent:
+                                        self.startup_sent = True
+                                        self._send_q52(ws)
+                                        time.sleep(0.1)
+                                        ws.send_now(self._encode_envelope("client-state-request", {
+                                            "serviceId": "wallet-service-id",
+                                            "objectId": self.user_id,
+                                            "stateType": "wallet-type",
+                                            "token": self.provider_token,
+                                            "commandId": secrets.token_hex(16),
+                                        }))
+                                        time.sleep(0.7)
+                                        self._send_q52(ws)
+                                        ws.send_now(self._encode_envelope("client-join-game-request", {
+                                            "serviceId": self.SERVICE_ID,
+                                            "token": self.provider_token,
+                                            "env": 0,
+                                            "lang": "vi",
+                                            "commandId": secrets.token_hex(16),
+                                        }))
+            except Exception as exc:
+                self.status = "reconnecting"
+                self.last_error = str(exc)
+            finally:
+                if ws is not None:
+                    ws.force_close()
+            if self._stop.is_set():
+                break
+            delay = min(30.0, 2.0 ** min(attempt, 5))
+            attempt += 1
+            self._stop.wait(delay)
+
+    def get_history(self, limit: int = 20) -> List[Dict[str, Any]]:
+        with self._lock:
+            return list(self._history[:limit])
+
+    def seed_history(self, items: List[Dict[str, Any]]) -> None:
+        with self._lock:
+            for item in items:
+                p = item.get("phien")
+                if isinstance(p, int) or (isinstance(p, str) and p.isdigit()):
+                    pval = int(p)
+                    if pval not in self._seen_sessions:
+                        self._seen_sessions.add(pval)
+                        self._history.append({"ket_qua": item["ket_qua"], "phien": pval, "xuc_xac": item["xuc_xac"]})
+            self._history.sort(key=lambda r: int(r["phien"]), reverse=True)
+
+    def start(self) -> None:
+        if self._thread and self._thread.is_alive():
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name="Club789SicboClient", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+
 # ===================== RUNTIME & BLUEPRINT (CHỈ TX & SICBO) =====================
 
 GAME_ALIASES = {
@@ -617,9 +929,25 @@ GAME_ALIASES = {
 }
 
 _STORE = Club789Store()
-_WORKERS: List[Club789GameSocket] = []
+_WORKERS: List[Any] = []
+_SICBO_CLIENT: Optional[Club789SicboClient] = None
 _STARTED = False
 _INIT_LOCK = threading.Lock()
+
+
+def _get_789_access_token() -> str:
+    sess = load_or_login_session()
+    sess.refresh()
+    return sess.token
+
+
+def get_sicbo_client() -> Club789SicboClient:
+    global _SICBO_CLIENT
+    with _INIT_LOCK:
+        if _SICBO_CLIENT is None:
+            _SICBO_CLIENT = Club789SicboClient(_get_789_access_token)
+            _SICBO_CLIENT.seed_history(_STORE.load_key("789club-sicbo"))
+        return _SICBO_CLIENT
 
 
 def start_background() -> None:
@@ -634,11 +962,15 @@ def start_background() -> None:
         logger.warning("[789Club] Không thể khởi tạo session: %s", redact(exc))
         sess = None
     for g in GAMES_789:
-        if g.get("adapter") == "c5live" or sess is not None:
-            worker = Club789GameSocket(g, sess, _STORE)  # type: ignore[arg-type]
+        if g.get("adapter") == "sicbo":
+            sc = get_sicbo_client()
+            sc.start()
+            _WORKERS.append(sc)
+        elif sess is not None:
+            worker = Club789GameSocket(g, sess, _STORE)
             worker.start()
             _WORKERS.append(worker)
-    logger.info("[789Club] Đã khởi động %d bàn game (Tài Xỉu & Sicbo)", len(_WORKERS))
+    logger.info("[789Club] Đã khởi động %d bàn game (Tài Xỉu & Sicbo MD5/Tài Phú 3986)", len(_WORKERS))
 
 
 def _build_blueprint():
@@ -675,6 +1007,8 @@ def _build_blueprint():
         key = GAME_ALIASES.get(slug.lower())
         if not key:
             return _json_utf8({"error": "Chỉ hỗ trợ 2 game: tx (Tài Xỉu) và sicbo (Sicbo)"}, 404)
+        if key == "789club-sicbo":
+            return _json_utf8(get_sicbo_client().get_history(limit=_lim()))
         return _json_utf8(_STORE.load_key(key)[: _lim()])
 
     return club_bp
