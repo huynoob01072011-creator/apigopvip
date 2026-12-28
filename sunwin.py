@@ -3496,7 +3496,7 @@ class SunWinSicboClient:
         return f"{self.DEFAULT_WS}?{urllib.parse.urlencode(params)}"
 
     def _send_q52(self, ws: NativeWebSocket) -> None:
-        ws.send_now(f'451-{self.q52}["q52",{"p":1,"n":0}]')
+        ws.send_now(f'451-{self.q52}["q52",{{"p":1,"n":0}}]')
         self.q52 += 1
 
     def _handle_snapshot(self, ws: NativeWebSocket, ev_name: str, payload: Any) -> None:
@@ -3567,11 +3567,30 @@ class SunWinSicboClient:
                 ws.connect()
                 attempt = 0
                 self.status = "authenticating"
+                self.last_error = None
                 last_ping = time.monotonic()
+                last_join_sent = 0.0
                 while not self._stop.is_set() and not ws.closed:
-                    if time.monotonic() - last_ping >= 10.0:
+                    now = time.monotonic()
+                    if now - last_ping >= 10.0:
                         ws.send_now("2")
-                        last_ping = time.monotonic()
+                        last_ping = now
+                    if (
+                        self.startup_sent
+                        and not self.joined
+                        and self.key_ab
+                        and last_join_sent > 0.0
+                        and now - last_join_sent >= 5.0
+                    ):
+                        self._send_q52(ws)
+                        ws.send_now(self._encode_envelope("client-join-game-request", {
+                            "serviceId": self.SERVICE_ID,
+                            "token": self.provider_token,
+                            "env": 0,
+                            "lang": "vi",
+                            "commandId": secrets.token_hex(16),
+                        }))
+                        last_join_sent = now
                     for raw_data, is_bin in ws.poll_messages(wait_s=0.1):
                         if is_bin:
                             prefer_sub = bool(re.match(rf"^/p-{self.SERVICE_ID}", self.last_ns))
@@ -3586,6 +3605,9 @@ class SunWinSicboClient:
                             elif ev in ("tsu", "table-state-updated"):
                                 self._handle_snapshot(ws, "tsu", pl)
                             elif ev == "pse" and isinstance(pl, dict):
+                                gn = pl.get("gn") or pl.get("sessionId")
+                                if gn is not None and str(gn).isdigit():
+                                    self.session_id = int(str(gn))
                                 dice = self._parse_dice(pl.get("dr"))
                                 if dice and self.session_id:
                                     self._push_result(self.session_id, *dice)
@@ -3632,9 +3654,11 @@ class SunWinSicboClient:
                                             "lang": "vi",
                                             "commandId": secrets.token_hex(16),
                                         }))
+                                        last_join_sent = time.monotonic()
             except Exception as exc:
                 self.status = "reconnecting"
                 self.last_error = str(exc)
+                print(f"[SunWin Sicbo {self.SERVICE_ID}] lỗi kết nối: {exc}", flush=True)
             finally:
                 if ws is not None:
                     ws.force_close()
@@ -3728,7 +3752,11 @@ def _build_blueprint():
     @sunwin_bp.route("/api/SunWin_TX/status", methods=["GET"])
     def sunwin_status():
         st = get_shared_client().get_status()
-        st["sicboStatus"] = get_shared_sicbo().status
+        sc = get_shared_sicbo()
+        st["sicboStatus"] = sc.status
+        st["sicboError"] = sc.last_error
+        st["sicboTableId"] = sc.table_id
+        st["sicboSessionId"] = sc.session_id
         st["games"] = ["tx", "sicbo"]
         return _json_utf8(st)
 

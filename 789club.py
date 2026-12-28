@@ -48,7 +48,7 @@ EMBEDDED_DEVICE_ID = "aywgPc97q4PpTBVWb0g"
 EMBEDDED_SESSION_DATA = {"accessToken": "b6fa7c9c03854ffeaaa35824ccec60f2", "refreshToken": "36f5b75c08b24f7fa78821e3bf7d288f.144a3efc2d944e33b39e7b65c73ff1f8", "expireIn": 1798359740385, "info": {"ipAddress": "2401:d800:2719:3233:5160:d0c9:79e7:93fa", "wsToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW5kZXIiOjAsImNhblZpZXdTdGF0IjpmYWxzZSwiZGlzcGxheU5hbWUiOiJkZnl1dmdzYmFobmoiLCJib3QiOjAsImlzTWVyY2hhbnQiOmZhbHNlLCJ2ZXJpZmllZEJhbmtBY2NvdW50IjpmYWxzZSwicGxheUV2ZW50TG9iYnkiOmZhbHNlLCJjdXN0b21lcklkIjo3Mzc3NjIwNCwiYWZmSWQiOiI3ODkiLCJiYW5uZWQiOmZhbHNlLCJicmFuZCI6Ijc4OS5jbHViIiwiZW1haWwiOiIiLCJ0aW1lc3RhbXAiOjE3OTgzNTg1NDAzODUsImxvY2tHYW1lcyI6W10sImFtb3VudCI6MCwibG9ja0NoYXQiOmZhbHNlLCJwaG9uZVZlcmlmaWVkIjpmYWxzZSwiaXBBZGRyZXNzIjoiMjQwMTpkODAwOjI3MTk6MzIzMzo1MTYwOmQwYzk6NzllNzo5M2ZhIiwibXV0ZSI6ZmFsc2UsImF2YXRhciI6Imh0dHBzOi8vYXBpLnhldWkuaW8vaW1hZ2VzL2F2YXRhci9hdmF0YXJfMjAucG5nIiwicGxhdGZvcm1JZCI6NCwidXNlcklkIjoiMmE3YmJlYzUtZmJiZC00MzNhLWE3NzQtYTZmMjc3ZDc2YzEwIiwiZW1haWxWZXJpZmllZCI6bnVsbCwicmVnVGltZSI6MTc5NjkwNzE5MjQ1MCwicGhvbmUiOiIiLCJkZXBvc2l0IjpmYWxzZSwidXNlcm5hbWUiOiJTOF9xcWFhc3NkZCJ9.hU_8Ba_dwyb6eq6gjXyadP0PVVXQRZ-zr04kgQvuvaE", "locale": "vi", "userId": "2a7bbec5-fbbd-433a-a774-a6f277d76c10", "username": "S8_qqaassdd", "timestamp": 1798358540385, "refreshToken": "36f5b75c08b24f7fa78821e3bf7d288f.144a3efc2d944e33b39e7b65c73ff1f8"}, "signature": "05E04BC409491AC68D06C6D1B47C52CFA43F7C0968966D587606C0798CB2437BA25B995AD2DAD6EC99D1AE12C3453FC4B747059139B539A20465DFEB69AFE5300161F9DF8686E04E673B80E3B77C9E75621C1C996E424B38B127EC1403BE4915E6709556710C36F2134B06168A823041457323031F6E542D68183EB682F41D88", "wsToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW5kZXIiOjAsImNhblZpZXdTdGF0IjpmYWxzZSwiZGlzcGxheU5hbWUiOiJkZnl1dmdzYmFobmoiLCJib3QiOjAsImlzTWVyY2hhbnQiOmZhbHNlLCJ2ZXJpZmllZEJhbmtBY2NvdW50IjpmYWxzZSwicGxheUV2ZW50TG9iYnkiOmZhbHNlLCJjdXN0b21lcklkIjo3Mzc3NjIwNCwiYWZmSWQiOiI3ODkiLCJiYW5uZWQiOmZhbHNlLCJicmFuZCI6Ijc4OS5jbHViIiwiZW1haWwiOiIiLCJ0aW1lc3RhbXAiOjE3OTgzNTg1NDAzODUsImxvY2tHYW1lcyI6W10sImFtb3VudCI6MCwibG9ja0NoYXQiOmZhbHNlLCJwaG9uZVZlcmlmaWVkIjpmYWxzZSwiaXBBZGRyZXNzIjoiMjQwMTpkODAwOjI3MTk6MzIzMzo1MTYwOmQwYzk6NzllNzo5M2ZhIiwibXV0ZSI6ZmFsc2UsImF2YXRhciI6Imh0dHBzOi8vYXBpLnhldWkuaW8vaW1hZ2VzL2F2YXRhci9hdmF0YXJfMjAucG5nIiwicGxhdGZvcm1JZCI6NCwidXNlcklkIjoiMmE3YmJlYzUtZmJiZC00MzNhLWE3NzQtYTZmMjc3ZDc2YzEwIiwiZW1haWxWZXJpZmllZCI6bnVsbCwicmVnVGltZSI6MTc5NjkwNzE5MjQ1MCwicGhvbmUiOiIiLCJkZXBvc2l0IjpmYWxzZSwidXNlcm5hbWUiOiJTOF9xcWFhc3NkZCJ9.hU_8Ba_dwyb6eq6gjXyadP0PVVXQRZ-zr04kgQvuvaE", "message": "Thành công"}
 EMBEDDED_INITIAL_HISTORY = {
     "789club-tx": [{"ket_qua": "Xỉu", "phien": 3265235, "xuc_xac": "1 + 1 + 3 = 5"}],
-    "789club-sicbo": [{"ket_qua": "Tài", "phien": 3051742, "xuc_xac": "5 + 5 + 4 = 14"}],
+    "789club-sicbo": [],
 }
 
 DEFAULT_SESSION_FILE = ""
@@ -744,7 +744,7 @@ class Club789SicboClient:
         return f"{self.DEFAULT_WS}?{urllib.parse.urlencode(params)}"
 
     def _send_q52(self, ws: NativeWebSocket) -> None:
-        ws.send_now(f'451-{self.q52}["q52",{"p":1,"n":0}]')
+        ws.send_now(f'451-{self.q52}["q52",{{"p":1,"n":0}}]')
         self.q52 += 1
 
     def _handle_snapshot(self, ws: NativeWebSocket, ev_name: str, payload: Any) -> None:
@@ -815,11 +815,30 @@ class Club789SicboClient:
                 ws.connect()
                 attempt = 0
                 self.status = "authenticating"
+                self.last_error = None
                 last_ping = time.monotonic()
+                last_join_sent = 0.0
                 while not self._stop.is_set() and not ws.closed:
-                    if time.monotonic() - last_ping >= 10.0:
+                    now = time.monotonic()
+                    if now - last_ping >= 10.0:
                         ws.send_now("2")
-                        last_ping = time.monotonic()
+                        last_ping = now
+                    if (
+                        self.startup_sent
+                        and not self.joined
+                        and self.key_ab
+                        and last_join_sent > 0.0
+                        and now - last_join_sent >= 5.0
+                    ):
+                        self._send_q52(ws)
+                        ws.send_now(self._encode_envelope("client-join-game-request", {
+                            "serviceId": self.SERVICE_ID,
+                            "token": self.provider_token,
+                            "env": 0,
+                            "lang": "vi",
+                            "commandId": secrets.token_hex(16),
+                        }))
+                        last_join_sent = now
                     for raw_data, is_bin in ws.poll_messages(wait_s=0.1):
                         if is_bin:
                             prefer_sub = bool(re.match(rf"^/p-{self.SERVICE_ID}", self.last_ns))
@@ -834,6 +853,9 @@ class Club789SicboClient:
                             elif ev in ("tsu", "table-state-updated"):
                                 self._handle_snapshot(ws, "tsu", pl)
                             elif ev == "pse" and isinstance(pl, dict):
+                                gn = pl.get("gn") or pl.get("sessionId")
+                                if gn is not None and str(gn).isdigit():
+                                    self.session_id = int(str(gn))
                                 dice = self._parse_dice(pl.get("dr"))
                                 if dice and self.session_id:
                                     self._push_result(self.session_id, *dice)
@@ -880,9 +902,11 @@ class Club789SicboClient:
                                             "lang": "vi",
                                             "commandId": secrets.token_hex(16),
                                         }))
+                                        last_join_sent = time.monotonic()
             except Exception as exc:
                 self.status = "reconnecting"
                 self.last_error = str(exc)
+                logger.warning("[789Club Sicbo %s] lỗi kết nối: %s", self.SERVICE_ID, redact(exc))
             finally:
                 if ws is not None:
                     ws.force_close()
@@ -946,7 +970,6 @@ def get_sicbo_client() -> Club789SicboClient:
     with _INIT_LOCK:
         if _SICBO_CLIENT is None:
             _SICBO_CLIENT = Club789SicboClient(_get_789_access_token)
-            _SICBO_CLIENT.seed_history(_STORE.load_key("789club-sicbo"))
         return _SICBO_CLIENT
 
 
@@ -1000,7 +1023,17 @@ def _build_blueprint():
 
     @club_bp.route("/api/789club/status", methods=["GET"])
     def status():
-        return _json_utf8({"service": "789Club", "origin": c789_origin(), "apiOrigin": c789_api_origin(), "workers": _STORE.all_status()})
+        sc = get_sicbo_client()
+        return _json_utf8({
+            "service": "789Club",
+            "origin": c789_origin(),
+            "apiOrigin": c789_api_origin(),
+            "sicboStatus": sc.status,
+            "sicboError": sc.last_error,
+            "sicboTableId": sc.table_id,
+            "sicboSessionId": sc.session_id,
+            "workers": _STORE.all_status(),
+        })
 
     @club_bp.route("/api/789club/<slug>", methods=["GET"])
     def by_slug(slug: str):

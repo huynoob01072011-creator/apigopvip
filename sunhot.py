@@ -50,7 +50,7 @@ EMBEDDED_DEVICE_ID = "jiYnFAYdwWrDPf29j"
 EMBEDDED_SESSION_DATA = {"signature": "01A840752A01C6010896F13181C1588407C10C3418B8F3F765490639C6DCC5DF8859A3146E9060300BF3E200FDB6E4A35297613F5D976AE8E4FD87327848547E9CDBD3D5540150B6B27476E14BBBFC30D0FA4C5239BD725A770EE942D5A51D364AD38D294E9F35E7F9D145152FF6C65297E4FDEA7950651A5B30CC8E0F24010C", "expireIn": 1798396772438, "wsToken": "5342ed05cee38be40529e8ee143d027f", "accessToken": "5342ed05cee38be40529e8ee143d027f", "message": "Thành công", "refreshToken": "c321e68bc360be96b82ad7ee0eea6205.1bfb338dd31ccac4030d76d62f964587", "info": {"ipAddress": "2401:d800:2719:3233:5160:d0c9:79e7:93fa", "wsToken": "5342ed05cee38be40529e8ee143d027f", "locale": "vi", "userId": "b7f5ce2dd11ea766cde7799786bf2189", "username": "qqaassdd112", "timestamp": 1798353572440, "refreshToken": "c321e68bc360be96b82ad7ee0eea6205.1bfb338dd31ccac4030d76d62f964587"}}
 EMBEDDED_INITIAL_HISTORY = {
     "sunhot-tai-xiu": [{"ket_qua": "Tài", "phien": 4252518, "xuc_xac": "3 + 3 + 5 = 11"}],
-    "sunhot-sicbo-tai-phu": [{"ket_qua": "Xỉu", "phien": 2855911, "xuc_xac": "2 + 3 + 1 = 6"}],
+    "sunhot-sicbo-tai-phu": [],
 }
 
 DEFAULT_SESSION_FILE = ""
@@ -519,6 +519,10 @@ class SunHotStore:
                 return False
             rows = [r for r in rows if str(r.get("phien") or r.get("session") or "") != phien]
             rows.insert(0, entry)
+            def _sort_key(r: Dict[str, Any]) -> Tuple[int, str]:
+                p = str(r.get("phien") or r.get("session") or "").strip().lstrip("#")
+                return (int(p), "") if p.isdigit() else (-1, p)
+            rows.sort(key=_sort_key, reverse=True)
             if len(rows) > self.max_history:
                 rows = rows[: self.max_history]
             self._history[fkey] = rows
@@ -656,6 +660,32 @@ class SicboTaiPhuClient:
         env = {"id": secrets.token_hex(16), "da": {"ev": ev, "da": payload, "v": 1}}
         ws.send_now(sicbo_encode_frame(env, self.key_ab))
 
+    def _push_sicbo_dice(self, raw_dice: Any, phien: Any = None) -> None:
+        head = str(raw_dice or "").split(":", 1)[0].strip()
+        dice = _parse_dice_str(head)
+        target_gn = phien if phien is not None else self.last_gn
+        if not dice or not target_gn:
+            return
+        p_str = str(target_gn).strip().lstrip("#")
+        if not p_str.isdigit():
+            return
+        d1, d2, d3 = dice
+        tong = d1 + d2 + d3
+        entry = {
+            "ket_qua": _dice_outcome(d1, d2, d3),
+            "phien": int(p_str),
+            "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
+        }
+        if self.store.push_entry(self.GAME_KEY, entry):
+            logger.info("[SunHot Sicbo Tài Phú] #%s: %s (%d-%d-%d) = %d", entry["phien"], entry["ket_qua"], d1, d2, d3, tong)
+
+    @staticmethod
+    def _state_code(cs: Any) -> Optional[int]:
+        try:
+            return int(str(cs or "").split(":", 1)[0])
+        except (TypeError, ValueError):
+            return None
+
     def _handle_game_event(self, ws: NativeWebSocket, msg: Dict[str, Any]) -> None:
         ev = msg.get("ev")
         inner = msg.get("da")
@@ -666,6 +696,8 @@ class SicboTaiPhuClient:
                     self.table_id = str(fields.get("tId") or k)
                     if fields.get("gn"):
                         self.last_gn = str(fields["gn"])
+                    if self._state_code(fields.get("cs")) in (3, 4) and fields.get("lhr"):
+                        self._push_sicbo_dice(fields.get("lhr"), fields.get("gn") or self.last_gn)
                     if self.joined_table != self.table_id:
                         self._send_q52(ws)
                         self._send_envelope(ws, "get-chat-history", {
@@ -678,6 +710,7 @@ class SicboTaiPhuClient:
                         })
                         ws.send_now(f"40/p-{self.table_id}?token={self.provider_token}&sv=v5,")
                         self.joined_table = self.table_id
+                        self.store.set_status(self.GAME_KEY, "joined")
                     break
             return
 
@@ -687,6 +720,10 @@ class SicboTaiPhuClient:
                 self.table_id = str(fields["tId"])
             if fields.get("gn"):
                 self.last_gn = str(fields["gn"])
+            if self._state_code(fields.get("cs")) in (3, 4) and fields.get("lhr"):
+                self._push_sicbo_dice(fields.get("lhr"), fields.get("gn") or self.last_gn)
+            if inner.get("dr"):
+                self._push_sicbo_dice(inner.get("dr"), fields.get("gn") or self.last_gn)
             return
 
         if ev == "pse" and isinstance(inner, dict):
@@ -694,22 +731,14 @@ class SicboTaiPhuClient:
             dr = fields.get("dr")
             if not dr:
                 return
-            sig = json.dumps(fields, sort_keys=True)
+            gn = inner.get("gn") or inner.get("sessionId")
+            if gn is not None and str(gn).isdigit():
+                self.last_gn = str(gn)
+            sig = json.dumps({**fields, "gn": self.last_gn}, sort_keys=True)
             if sig == self.last_reveal_sig:
                 return
             self.last_reveal_sig = sig
-            dice = _parse_dice_str(dr)
-            if dice and self.last_gn:
-                d1, d2, d3 = dice
-                tong = d1 + d2 + d3
-                p_str = str(self.last_gn).strip().lstrip("#")
-                entry = {
-                    "ket_qua": _dice_outcome(d1, d2, d3),
-                    "phien": int(p_str) if p_str.isdigit() else p_str,
-                    "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
-                }
-                if self.store.push_entry(self.GAME_KEY, entry):
-                    logger.info("[SunHot Sicbo Tài Phú] #%s: %s (%d-%d-%d) = %d", entry["phien"], entry["ket_qua"], d1, d2, d3, tong)
+            self._push_sicbo_dice(dr, self.last_gn)
 
     def _run(self) -> None:
         attempt = 0
@@ -730,10 +759,28 @@ class SicboTaiPhuClient:
                 attempt = 0
                 self.store.set_status(self.GAME_KEY, "authenticated")
                 last_ping = time.monotonic()
+                last_join_sent = 0.0
                 while not self._stop.is_set() and not ws.closed:
-                    if time.monotonic() - last_ping >= 10.0:
+                    now = time.monotonic()
+                    if now - last_ping >= 10.0:
                         ws.send_now("2")
-                        last_ping = time.monotonic()
+                        last_ping = now
+                    if (
+                        self.started
+                        and not self.joined_table
+                        and self.key_ab
+                        and last_join_sent > 0.0
+                        and now - last_join_sent >= 5.0
+                    ):
+                        self._send_q52(ws)
+                        self._send_envelope(ws, "client-join-game-request", {
+                            "serviceId": SICBO_SERVICE_ID,
+                            "token": self.provider_token,
+                            "env": 0,
+                            "lang": "vi",
+                            "commandId": secrets.token_hex(16),
+                        })
+                        last_join_sent = now
                     for raw_data, is_bin in ws.poll_messages(wait_s=0.1):
                         if is_bin:
                             if self.key_ab:
@@ -776,6 +823,7 @@ class SicboTaiPhuClient:
                                                 "lang": "vi",
                                                 "commandId": secrets.token_hex(16),
                                             })
+                                            last_join_sent = time.monotonic()
                                         elif self.key_ab and ver == "v4":
                                             self._send_q52(ws)
                                             self._send_envelope(ws, "client-state-request", {
@@ -792,6 +840,7 @@ class SicboTaiPhuClient:
                                             self._handle_game_event(ws, msg)
             except Exception as exc:
                 self.store.set_status(self.GAME_KEY, "error", str(exc))
+                logger.warning("[SunHot Sicbo Tài Phú] lỗi kết nối: %s", redact(exc))
             finally:
                 if ws is not None:
                     ws.force_close()
@@ -843,7 +892,7 @@ class SunHotMiniClient:
                 last_ping = time.monotonic()
                 logged_in = False
                 while not self._stop.is_set() and not ws.closed:
-                    if logged_in and time.monotonic() - last_ping >= 10.0:
+                    if logged_in and time.monotonic() - last_ping >= 5.0:
                         ping_id += 1
                         ws.send_now(json.dumps([7, "Simms", ping_id, 0]))
                         last_ping = time.monotonic()
@@ -874,7 +923,7 @@ class SunHotMiniClient:
                                             "phien": int(p_str) if p_str.isdigit() else p_str,
                                             "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
                                         })
-                            elif cmd in (1003, 1005, 1007) and msg.get("sid") is not None and msg.get("d1") is not None:
+                            elif cmd in (1003, 1004, 1005, 1007) and msg.get("sid") is not None and msg.get("d1") is not None:
                                 d1, d2, d3 = int(msg["d1"]), int(msg["d2"]), int(msg["d3"])
                                 tong = d1 + d2 + d3
                                 p_str = str(msg["sid"]).strip().lstrip("#")
@@ -885,6 +934,7 @@ class SunHotMiniClient:
                                 })
             except Exception as exc:
                 self.store.set_status(self.GAME_KEY, "error", str(exc))
+                logger.warning("[SunHot TX] lỗi kết nối: %s", redact(exc))
             finally:
                 if ws is not None:
                     ws.force_close()
