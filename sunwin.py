@@ -3308,14 +3308,158 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 
-# ===================== FLASK BLUEPRINT INTEGRATION (CHỈ BÀN TX) =====================
+# ===================== COMPACT FORMAT + SICBO + FLASK BLUEPRINT (CHỈ TX & SICBO) =====================
+
+def _sw_phien_val(raw: Any) -> Any:
+    s = str(raw or "").strip().lstrip("#")
+    if s.isdigit():
+        try:
+            return int(s)
+        except ValueError:
+            pass
+    return raw
+
+
+def _sw_compact_item(entry: Dict[str, Any], is_sicbo: bool = False) -> Optional[Dict[str, Any]]:
+    if not isinstance(entry, dict):
+        return None
+    if "xuc_xac" in entry and "ket_qua" in entry and "phien" in entry:
+        return {
+            "ket_qua": str(entry["ket_qua"]),
+            "phien": _sw_phien_val(entry["phien"]),
+            "xuc_xac": str(entry["xuc_xac"]),
+        }
+    d1 = to_finite_dice(entry.get("xuc_xac_1"))
+    d2 = to_finite_dice(entry.get("xuc_xac_2"))
+    d3 = to_finite_dice(entry.get("xuc_xac_3"))
+    if d1 is None or d2 is None or d3 is None:
+        return None
+    tong = d1 + d2 + d3
+    if is_sicbo and d1 == d2 == d3:
+        kq = "Bão"
+    else:
+        kq = "Tài" if tong >= 11 else "Xỉu"
+    return {
+        "ket_qua": kq,
+        "phien": _sw_phien_val(entry.get("phien")),
+        "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
+    }
+
+
+def _sw_parse_dice_str(raw: Any) -> Optional[Tuple[int, int, int]]:
+    if raw is None:
+        return None
+    s = str(raw).strip()
+    parts = [p for p in re.split(r"[,\-\s]+", s) if p]
+    if len(parts) == 3 and all(re.fullmatch(r"[1-6]", p) for p in parts):
+        return int(parts[0]), int(parts[1]), int(parts[2])
+    if re.fullmatch(r"[1-6]{3}", s):
+        return int(s[0]), int(s[1]), int(s[2])
+    return None
+
+
+class SunWinSicboClient:
+    """WebSocket C5 Live Sicbo cho SunWin (wss://sicbo-api.streamingtp.com/ws, table 77783)."""
+
+    WS_URL = "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783"
+    GAME_KEY = "sunwin-sicbo"
+
+    def __init__(self, max_history: int = 100) -> None:
+        self.max_history = max_history
+        self._lock = threading.RLock()
+        self._history: List[Dict[str, Any]] = []
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+        self.status = "idle"
+
+    def _push(self, phien: Any, d1: int, d2: int, d3: int) -> None:
+        pval = _sw_phien_val(phien)
+        tong = d1 + d2 + d3
+        kq = "Bão" if (d1 == d2 == d3) else ("Tài" if tong >= 11 else "Xỉu")
+        item = {"ket_qua": kq, "phien": pval, "xuc_xac": f"{d1} + {d2} + {d3} = {tong}"}
+        with self._lock:
+            if any(str(r.get("phien")) == str(pval) for r in self._history):
+                return
+            self._history.insert(0, item)
+            self._history.sort(key=lambda r: int(r["phien"]) if str(r.get("phien", "")).isdigit() else 0, reverse=True)
+            if len(self._history) > self.max_history:
+                self._history = self._history[: self.max_history]
+
+    def _handle_frame(self, frame: Any) -> None:
+        if not isinstance(frame, dict):
+            return
+        code = frame.get("code")
+        if code == 100 and isinstance(frame.get("history"), list):
+            for row in frame["history"]:
+                if isinstance(row, dict):
+                    dice = _sw_parse_dice_str(row.get("result"))
+                    sid = row.get("roundNumber") or row.get("roundId")
+                    if dice and sid is not None:
+                        self._push(sid, *dice)
+        elif code == 104:
+            dice = _sw_parse_dice_str(frame.get("result"))
+            sid = frame.get("roundNumber") or frame.get("roundId")
+            if dice and sid is not None:
+                self._push(sid, *dice)
+
+    def _run(self) -> None:
+        attempt = 0
+        while not self._stop.is_set():
+            self.status = "connecting"
+            ws: Optional[NativeWebSocket] = None
+            try:
+                ws = NativeWebSocket(
+                    self.WS_URL,
+                    headers={"User-Agent": DEFAULT_USER_AGENT, "Origin": DEFAULT_ORIGIN},
+                    handshake_timeout_s=20.0,
+                )
+                ws.connect()
+                attempt = 0
+                self.status = "live"
+                today = datetime.datetime.now().strftime("%Y-%m-%d")
+                ws.send_now(json.dumps({
+                    "code": 216, "type": "day", "date": today,
+                    "gameId": "sb_77783", "tableId": "77783",
+                }, separators=(",", ":")))
+                while not self._stop.is_set() and not ws.closed:
+                    for raw_data, _ in ws.poll_messages(wait_s=0.1):
+                        try:
+                            frame = json.loads(raw_data.decode("utf-8", errors="replace"))
+                            self._handle_frame(frame)
+                        except Exception:
+                            pass
+            except Exception:
+                self.status = "reconnecting"
+            finally:
+                if ws is not None:
+                    ws.force_close()
+            if self._stop.is_set():
+                break
+            delay = min(30.0, 2.0 ** min(attempt, 5))
+            attempt += 1
+            self._stop.wait(delay)
+
+    def get_history(self, limit: int = 20) -> List[Dict[str, Any]]:
+        with self._lock:
+            return list(self._history[:limit])
+
+    def start(self) -> None:
+        if self._thread and self._thread.is_alive():
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name="SunWinSicbo", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+
 
 _SHARED_CLIENT: Optional[SunWinClient] = None
+_SHARED_SICBO: Optional[SunWinSicboClient] = None
 _SHARED_LOCK = threading.Lock()
 
 
 def get_shared_client() -> SunWinClient:
-    """Return singleton SunWinClient configured for app.py (only TX table)."""
     global _SHARED_CLIENT
     with _SHARED_LOCK:
         if _SHARED_CLIENT is None:
@@ -3328,13 +3472,28 @@ def get_shared_client() -> SunWinClient:
         return _SHARED_CLIENT
 
 
+def get_shared_sicbo() -> SunWinSicboClient:
+    global _SHARED_SICBO
+    with _SHARED_LOCK:
+        if _SHARED_SICBO is None:
+            _SHARED_SICBO = SunWinSicboClient()
+        return _SHARED_SICBO
+
+
 def _build_blueprint():
     try:
-        from flask import Blueprint, jsonify, request
+        from flask import Blueprint, Response, request
     except ImportError:
         return None
 
     sunwin_bp = Blueprint("sunwin", __name__)
+
+    def _json_utf8(payload: Any, status: int = 200) -> Response:
+        return Response(
+            json.dumps(payload, ensure_ascii=False),
+            status=status,
+            mimetype="application/json; charset=utf-8",
+        )
 
     def _req_limit(default: int = 20) -> int:
         raw = request.args.get("limit", default, type=int)
@@ -3345,13 +3504,17 @@ def _build_blueprint():
     @sunwin_bp.route("/api/sunwin/status", methods=["GET"])
     @sunwin_bp.route("/api/SunWin_TX/status", methods=["GET"])
     def sunwin_status():
-        return jsonify(get_shared_client().get_status())
+        st = get_shared_client().get_status()
+        st["sicboStatus"] = get_shared_sicbo().status
+        st["games"] = ["tx", "sicbo"]
+        return _json_utf8(st)
 
     @sunwin_bp.route("/api/sunwin/latest", methods=["GET"])
     @sunwin_bp.route("/api/SunWin_TX/latest", methods=["GET"])
     @sunwin_bp.route("/api/sunwin_tx/latest", methods=["GET"])
     def sunwin_latest():
-        return jsonify(get_shared_client().get_latest())
+        item = _sw_compact_item(get_shared_client().get_latest(), is_sicbo=False)
+        return _json_utf8(item or {})
 
     @sunwin_bp.route("/api/sunwin/tx", methods=["GET"])
     @sunwin_bp.route("/api/sunwin/taixiu", methods=["GET"])
@@ -3359,34 +3522,39 @@ def _build_blueprint():
     @sunwin_bp.route("/api/SunWin_TX/history", methods=["GET"])
     @sunwin_bp.route("/api/sunwin_tx/history", methods=["GET"])
     def sunwin_history():
-        history = get_shared_client().get_history(limit=_req_limit(20))
-        return jsonify({"total": len(history), "history": history})
+        raw_hist = get_shared_client().get_history(limit=_req_limit(20))
+        compact = [c for c in (_sw_compact_item(x, is_sicbo=False) for x in raw_hist) if c is not None]
+        return _json_utf8(compact)
+
+    @sunwin_bp.route("/api/sunwin/sicbo", methods=["GET"])
+    def sunwin_sicbo():
+        return _json_utf8(get_shared_sicbo().get_history(limit=_req_limit(20)))
 
     @sunwin_bp.route("/api/sunwin/stats", methods=["GET"])
     @sunwin_bp.route("/api/SunWin_TX/stats", methods=["GET"])
     @sunwin_bp.route("/api/sunwin_tx/stats", methods=["GET"])
     def sunwin_stats():
-        return jsonify(get_shared_client().get_stats())
+        return _json_utf8(get_shared_client().get_stats())
 
     @sunwin_bp.route("/api/sunwin/relogin", methods=["POST"])
     @sunwin_bp.route("/api/SunWin_TX/relogin", methods=["POST"])
     def sunwin_relogin():
         get_shared_client().trigger_relogin("API /api/sunwin/relogin")
-        return jsonify({"ok": True, "message": "Đang đăng nhập lại và kết nối lại WS SunWin"})
+        return _json_utf8({"ok": True, "message": "Đang đăng nhập lại và kết nối lại WS SunWin"})
 
     @sunwin_bp.route("/api/sunwin/resubscribe", methods=["POST"])
     @sunwin_bp.route("/api/SunWin_TX/resubscribe", methods=["POST"])
     def sunwin_resubscribe():
         ok = get_shared_client().request_resubscribe()
         if not ok:
-            return jsonify({"ok": False, "error": "WebSocket SunWin chưa kết nối hoặc chưa đăng nhập"}), 503
-        return jsonify({"ok": True, "message": "Đã gửi lại lệnh cmd 1005 lấy lịch sử phiên"})
+            return _json_utf8({"ok": False, "error": "WebSocket SunWin chưa kết nối hoặc chưa đăng nhập"}, 503)
+        return _json_utf8({"ok": True, "message": "Đã gửi lại lệnh cmd 1005 lấy lịch sử phiên"})
 
     @sunwin_bp.route("/api/sunwin/history", methods=["DELETE"])
     @sunwin_bp.route("/api/SunWin_TX/history", methods=["DELETE"])
     def sunwin_clear_history():
         get_shared_client().clear_history()
-        return jsonify({"ok": True, "game": "SunWin_TX"})
+        return _json_utf8({"ok": True, "game": "SunWin_TX"})
 
     return sunwin_bp
 
@@ -3395,11 +3563,10 @@ bp = _build_blueprint()
 
 
 def start_background() -> SunWinClient:
-    """Start background SunWin TX collector for app.py."""
     client = get_shared_client()
     client.start()
+    get_shared_sicbo().start()
     return client
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

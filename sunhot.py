@@ -49,8 +49,8 @@ EMBEDDED_ACCOUNT_DATA = {"accounts": [{"username": "qqaassdd112", "password": "1
 EMBEDDED_DEVICE_ID = "jiYnFAYdwWrDPf29j"
 EMBEDDED_SESSION_DATA = {"signature": "01A840752A01C6010896F13181C1588407C10C3418B8F3F765490639C6DCC5DF8859A3146E9060300BF3E200FDB6E4A35297613F5D976AE8E4FD87327848547E9CDBD3D5540150B6B27476E14BBBFC30D0FA4C5239BD725A770EE942D5A51D364AD38D294E9F35E7F9D145152FF6C65297E4FDEA7950651A5B30CC8E0F24010C", "expireIn": 1798396772438, "wsToken": "5342ed05cee38be40529e8ee143d027f", "accessToken": "5342ed05cee38be40529e8ee143d027f", "message": "Thành công", "refreshToken": "c321e68bc360be96b82ad7ee0eea6205.1bfb338dd31ccac4030d76d62f964587", "info": {"ipAddress": "2401:d800:2719:3233:5160:d0c9:79e7:93fa", "wsToken": "5342ed05cee38be40529e8ee143d027f", "locale": "vi", "userId": "b7f5ce2dd11ea766cde7799786bf2189", "username": "qqaassdd112", "timestamp": 1798353572440, "refreshToken": "c321e68bc360be96b82ad7ee0eea6205.1bfb338dd31ccac4030d76d62f964587"}}
 EMBEDDED_INITIAL_HISTORY = {
-    "sunhot-tai-xiu": [{"phien": "4252518", "thoi_gian": "2026-12-27T08:02:23.145Z", "xuc_xac_1": 3, "xuc_xac_2": 3, "xuc_xac_3": 5, "tong": 11, "ket_qua": "Tài", "id": "sunhot-tai-xiu"}],
-    "sunhot-sicbo-tai-phu": [{"phien": "2855911", "thoi_gian": "2026-12-27T08:02:55.532Z", "xuc_xac_1": 2, "xuc_xac_2": 3, "xuc_xac_3": 1, "tong": 6, "ket_qua": "Xỉu", "id": "sunhot-sicbo-tai-phu", "ban": "Sicbo Tài Phú (x88)"}],
+    "sunhot-tai-xiu": [{"ket_qua": "Tài", "phien": 4252518, "xuc_xac": "3 + 3 + 5 = 11"}],
+    "sunhot-sicbo-tai-phu": [{"ket_qua": "Xỉu", "phien": 2855911, "xuc_xac": "2 + 3 + 1 = 6"}],
 }
 
 DEFAULT_SESSION_FILE = ""
@@ -702,16 +702,11 @@ class SicboTaiPhuClient:
             if dice and self.last_gn:
                 d1, d2, d3 = dice
                 tong = d1 + d2 + d3
+                p_str = str(self.last_gn).strip().lstrip("#")
                 entry = {
-                    "phien": str(self.last_gn),
-                    "thoi_gian": iso_now(),
-                    "xuc_xac_1": d1,
-                    "xuc_xac_2": d2,
-                    "xuc_xac_3": d3,
-                    "tong": tong,
                     "ket_qua": _dice_outcome(d1, d2, d3),
-                    "ban": "Sicbo Tài Phú (x88)",
-                    "id": "sunhot-sicbo-tai-phu",
+                    "phien": int(p_str) if p_str.isdigit() else p_str,
+                    "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
                 }
                 if self.store.push_entry(self.GAME_KEY, entry):
                     logger.info("[SunHot Sicbo Tài Phú] #%s: %s (%d-%d-%d) = %d", entry["phien"], entry["ket_qua"], d1, d2, d3, tong)
@@ -873,24 +868,20 @@ class SunHotMiniClient:
                                     if isinstance(item, dict) and item.get("sid") is not None and item.get("d1") is not None:
                                         d1, d2, d3 = int(item["d1"]), int(item["d2"]), int(item["d3"])
                                         tong = d1 + d2 + d3
+                                        p_str = str(item["sid"]).strip().lstrip("#")
                                         self.store.push_entry(self.GAME_KEY, {
-                                            "phien": str(item["sid"]),
-                                            "thoi_gian": iso_now(),
-                                            "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
-                                            "tong": tong,
                                             "ket_qua": "Tài" if tong >= 11 else "Xỉu",
-                                            "id": "sunhot-tai-xiu",
+                                            "phien": int(p_str) if p_str.isdigit() else p_str,
+                                            "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
                                         })
                             elif cmd in (1003, 1005, 1007) and msg.get("sid") is not None and msg.get("d1") is not None:
                                 d1, d2, d3 = int(msg["d1"]), int(msg["d2"]), int(msg["d3"])
                                 tong = d1 + d2 + d3
+                                p_str = str(msg["sid"]).strip().lstrip("#")
                                 self.store.push_entry(self.GAME_KEY, {
-                                    "phien": str(msg["sid"]),
-                                    "thoi_gian": iso_now(),
-                                    "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
-                                    "tong": tong,
                                     "ket_qua": "Tài" if tong >= 11 else "Xỉu",
-                                    "id": "sunhot-tai-xiu",
+                                    "phien": int(p_str) if p_str.isdigit() else p_str,
+                                    "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
                                 })
             except Exception as exc:
                 self.store.set_status(self.GAME_KEY, "error", str(exc))
@@ -914,7 +905,7 @@ class SunHotMiniClient:
         self._stop.set()
 
 
-# ===================== RUNTIME & BLUEPRINT =====================
+# ===================== RUNTIME & BLUEPRINT (CHỈ TX & SICBO) =====================
 
 GAME_ALIASES = {
     "tx": "sunhot-tai-xiu",
@@ -923,12 +914,6 @@ GAME_ALIASES = {
     "sicbo": "sunhot-sicbo-tai-phu",
     "sicbo-tai-phu": "sunhot-sicbo-tai-phu",
     "sicbotaiphu": "sunhot-sicbo-tai-phu",
-    "taixiulive": "sunhot-tai-xiu-live",
-    "tai-xiu-live": "sunhot-tai-xiu-live",
-    "xocdialive": "sunhot-xoc-dia-live",
-    "xoc-dia-live": "sunhot-xoc-dia-live",
-    "baucua": "sunhot-bau-cua",
-    "bau-cua": "sunhot-bau-cua",
 }
 
 _STORE = SunHotStore()
@@ -965,11 +950,18 @@ def start_background() -> None:
 
 def _build_blueprint():
     try:
-        from flask import Blueprint, jsonify, request
+        from flask import Blueprint, Response, request
     except ImportError:
         return None
 
     sunhot_bp = Blueprint("sunhot", __name__)
+
+    def _json_utf8(payload: Any, status: int = 200) -> Response:
+        return Response(
+            json.dumps(payload, ensure_ascii=False),
+            status=status,
+            mimetype="application/json; charset=utf-8",
+        )
 
     def _lim() -> int:
         val = request.args.get("limit", 20, type=int)
@@ -977,30 +969,35 @@ def _build_blueprint():
 
     @sunhot_bp.route("/api/sunhot/games", methods=["GET"])
     def list_games():
-        return jsonify({
+        return _json_utf8({
             "games": [
                 {"key": "sunhot-tai-xiu", "name": "SunHot Tài Xỉu", "ep": "/api/sunhot/tx"},
-                {"key": "sunhot-sicbo-tai-phu", "name": "Sicbo Tài Phú (x88)", "serviceId": SICBO_SERVICE_ID, "ep": "/api/sunhot/sicbo-tai-phu"},
+                {"key": "sunhot-sicbo-tai-phu", "name": "Sicbo Tài Phú (x88)", "serviceId": SICBO_SERVICE_ID, "ep": "/api/sunhot/sicbo"},
             ]
         })
 
     @sunhot_bp.route("/api/sunhot/status", methods=["GET"])
     def status():
-        return jsonify({"service": "SunHot", "origin": sunhot_origin(), "apiOrigin": sunhot_api_origin(), "workers": _STORE.all_status()})
+        return _json_utf8({"service": "SunHot", "origin": sunhot_origin(), "apiOrigin": sunhot_api_origin(), "workers": _STORE.all_status()})
 
     @sunhot_bp.route("/api/x88/sicbo-tai-phu", methods=["GET"])
     @sunhot_bp.route("/api/x88/sicbo", methods=["GET"])
     @sunhot_bp.route("/api/sunhot/sicbo-tai-phu", methods=["GET"])
     @sunhot_bp.route("/api/sunhot/sicbo", methods=["GET"])
     def sicbo_tai_phu():
-        hist = _STORE.load_key("sunhot-sicbo-tai-phu")[: _lim()]
-        return jsonify({"game": "Sicbo Tài Phú (x88)", "total": len(hist), "history": hist})
+        return _json_utf8(_STORE.load_key("sunhot-sicbo-tai-phu")[: _lim()])
+
+    @sunhot_bp.route("/api/sunhot/tx", methods=["GET"])
+    @sunhot_bp.route("/api/sunhot/taixiu", methods=["GET"])
+    def taixiu():
+        return _json_utf8(_STORE.load_key("sunhot-tai-xiu")[: _lim()])
 
     @sunhot_bp.route("/api/sunhot/<slug>", methods=["GET"])
     def by_slug(slug: str):
-        key = GAME_ALIASES.get(slug.lower(), slug.lower())
-        hist = _STORE.load_key(key)[: _lim()]
-        return jsonify({"game": key, "total": len(hist), "history": hist})
+        key = GAME_ALIASES.get(slug.lower())
+        if not key:
+            return _json_utf8({"error": "Chỉ hỗ trợ 2 game: tx (Tài Xỉu) và sicbo (Sicbo Tài Phú x88)"}, 404)
+        return _json_utf8(_STORE.load_key(key)[: _lim()])
 
     return sunhot_bp
 

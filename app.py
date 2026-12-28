@@ -31,6 +31,9 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=BASE_DIR)
+app.config["JSON_AS_ASCII"] = False
+if hasattr(app, "json") and hasattr(app.json, "ensure_ascii"):
+    app.json.ensure_ascii = False
 CORS(app)
 
 GAME_MODULES = {
@@ -56,6 +59,8 @@ KEY_ALIAS = {
     "sunwin-tx": "sunwin-tx",
     "sun-taixiu": "sunwin-tx",
     "sun-tx": "sunwin-tx",
+    "sunwin-sicbo": "sunwin-sicbo",
+    "sun-sicbo": "sunwin-sicbo",
     # SunHot (gồm Tài Xỉu & Sicbo Tài Phú x88)
     "sunhot-taixiu": "sunhot-tai-xiu",
     "sunhot-tx": "sunhot-tai-xiu",
@@ -70,8 +75,8 @@ KEY_ALIAS = {
     "789club-tx": "789club-tx",
     "789-taixiu": "789club-tx",
     "789-tx": "789club-tx",
-    "789club-taixiulive": "789club-taixiu-live",
-    "789club-xocdialive": "789club-xocdia-live",
+    "789club-sicbo": "789club-sicbo",
+    "789-sicbo": "789club-sicbo",
     # Các game khác
     "lc79bet-tx": "lc79-tx",
     "lc79bet-taixiu": "lc79-tx",

@@ -47,7 +47,8 @@ EMBEDDED_ACCOUNT_DATA = {"accounts": [{"username": "qqaassdd", "password": "1112
 EMBEDDED_DEVICE_ID = "aywgPc97q4PpTBVWb0g"
 EMBEDDED_SESSION_DATA = {"accessToken": "b6fa7c9c03854ffeaaa35824ccec60f2", "refreshToken": "36f5b75c08b24f7fa78821e3bf7d288f.144a3efc2d944e33b39e7b65c73ff1f8", "expireIn": 1798359740385, "info": {"ipAddress": "2401:d800:2719:3233:5160:d0c9:79e7:93fa", "wsToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW5kZXIiOjAsImNhblZpZXdTdGF0IjpmYWxzZSwiZGlzcGxheU5hbWUiOiJkZnl1dmdzYmFobmoiLCJib3QiOjAsImlzTWVyY2hhbnQiOmZhbHNlLCJ2ZXJpZmllZEJhbmtBY2NvdW50IjpmYWxzZSwicGxheUV2ZW50TG9iYnkiOmZhbHNlLCJjdXN0b21lcklkIjo3Mzc3NjIwNCwiYWZmSWQiOiI3ODkiLCJiYW5uZWQiOmZhbHNlLCJicmFuZCI6Ijc4OS5jbHViIiwiZW1haWwiOiIiLCJ0aW1lc3RhbXAiOjE3OTgzNTg1NDAzODUsImxvY2tHYW1lcyI6W10sImFtb3VudCI6MCwibG9ja0NoYXQiOmZhbHNlLCJwaG9uZVZlcmlmaWVkIjpmYWxzZSwiaXBBZGRyZXNzIjoiMjQwMTpkODAwOjI3MTk6MzIzMzo1MTYwOmQwYzk6NzllNzo5M2ZhIiwibXV0ZSI6ZmFsc2UsImF2YXRhciI6Imh0dHBzOi8vYXBpLnhldWkuaW8vaW1hZ2VzL2F2YXRhci9hdmF0YXJfMjAucG5nIiwicGxhdGZvcm1JZCI6NCwidXNlcklkIjoiMmE3YmJlYzUtZmJiZC00MzNhLWE3NzQtYTZmMjc3ZDc2YzEwIiwiZW1haWxWZXJpZmllZCI6bnVsbCwicmVnVGltZSI6MTc5NjkwNzE5MjQ1MCwicGhvbmUiOiIiLCJkZXBvc2l0IjpmYWxzZSwidXNlcm5hbWUiOiJTOF9xcWFhc3NkZCJ9.hU_8Ba_dwyb6eq6gjXyadP0PVVXQRZ-zr04kgQvuvaE", "locale": "vi", "userId": "2a7bbec5-fbbd-433a-a774-a6f277d76c10", "username": "S8_qqaassdd", "timestamp": 1798358540385, "refreshToken": "36f5b75c08b24f7fa78821e3bf7d288f.144a3efc2d944e33b39e7b65c73ff1f8"}, "signature": "05E04BC409491AC68D06C6D1B47C52CFA43F7C0968966D587606C0798CB2437BA25B995AD2DAD6EC99D1AE12C3453FC4B747059139B539A20465DFEB69AFE5300161F9DF8686E04E673B80E3B77C9E75621C1C996E424B38B127EC1403BE4915E6709556710C36F2134B06168A823041457323031F6E542D68183EB682F41D88", "wsToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW5kZXIiOjAsImNhblZpZXdTdGF0IjpmYWxzZSwiZGlzcGxheU5hbWUiOiJkZnl1dmdzYmFobmoiLCJib3QiOjAsImlzTWVyY2hhbnQiOmZhbHNlLCJ2ZXJpZmllZEJhbmtBY2NvdW50IjpmYWxzZSwicGxheUV2ZW50TG9iYnkiOmZhbHNlLCJjdXN0b21lcklkIjo3Mzc3NjIwNCwiYWZmSWQiOiI3ODkiLCJiYW5uZWQiOmZhbHNlLCJicmFuZCI6Ijc4OS5jbHViIiwiZW1haWwiOiIiLCJ0aW1lc3RhbXAiOjE3OTgzNTg1NDAzODUsImxvY2tHYW1lcyI6W10sImFtb3VudCI6MCwibG9ja0NoYXQiOmZhbHNlLCJwaG9uZVZlcmlmaWVkIjpmYWxzZSwiaXBBZGRyZXNzIjoiMjQwMTpkODAwOjI3MTk6MzIzMzo1MTYwOmQwYzk6NzllNzo5M2ZhIiwibXV0ZSI6ZmFsc2UsImF2YXRhciI6Imh0dHBzOi8vYXBpLnhldWkuaW8vaW1hZ2VzL2F2YXRhci9hdmF0YXJfMjAucG5nIiwicGxhdGZvcm1JZCI6NCwidXNlcklkIjoiMmE3YmJlYzUtZmJiZC00MzNhLWE3NzQtYTZmMjc3ZDc2YzEwIiwiZW1haWxWZXJpZmllZCI6bnVsbCwicmVnVGltZSI6MTc5NjkwNzE5MjQ1MCwicGhvbmUiOiIiLCJkZXBvc2l0IjpmYWxzZSwidXNlcm5hbWUiOiJTOF9xcWFhc3NkZCJ9.hU_8Ba_dwyb6eq6gjXyadP0PVVXQRZ-zr04kgQvuvaE", "message": "Thành công"}
 EMBEDDED_INITIAL_HISTORY = {
-    "789club-tx": [{"phien": "3265235", "thoi_gian": "2026-12-27T08:02:35.448Z", "xuc_xac_1": 1, "xuc_xac_2": 1, "xuc_xac_3": 3, "tong": 5, "ket_qua": "Xỉu", "id": "789club-tx"}],
+    "789club-tx": [{"ket_qua": "Xỉu", "phien": 3265235, "xuc_xac": "1 + 1 + 3 = 5"}],
+    "789club-sicbo": [{"ket_qua": "Tài", "phien": 3051742, "xuc_xac": "5 + 5 + 4 = 14"}],
 }
 
 DEFAULT_SESSION_FILE = ""
@@ -67,8 +68,9 @@ _SENSITIVE_RE = re.compile(
 GAMES_789: List[Dict[str, Any]] = [
     {
         "key": "789club-tx",
-        "slug": "taixiu",
+        "slug": "tx",
         "name": "789Club Tài Xỉu",
+        "adapter": "ws",
         "gameId": 100,
         "url": "wss://ws-mini.atpman.net/websocket",
         "zone": "MiniGame",
@@ -78,28 +80,14 @@ GAMES_789: List[Dict[str, Any]] = [
         "subscriptions": [{"cmd": 2100}],
     },
     {
-        "key": "789club-taixiu-live",
-        "slug": "taixiulive",
-        "name": "789Club Tài Xỉu Live",
-        "gameId": 305,
-        "url": "wss://ws-taixiu-ls.atpman.net/websocket",
-        "zone": "Livestream",
-        "plugin": "TaiXiuLivestreamPlugin",
-        "pingZone": "Livestream",
-        "tokenQuery": True,
-        "subscriptions": [{"cmd": 1950}],
-    },
-    {
-        "key": "789club-xocdia-live",
-        "slug": "xocdialive",
-        "name": "789Club Xóc Đĩa Live",
-        "gameId": 306,
-        "url": "wss://ws-xocdia-ls.atpman.net/websocket",
-        "zone": "Livestream",
-        "plugin": "ShakeDiskLivestreamPlugin",
-        "pingZone": "Livestream",
-        "tokenQuery": True,
-        "subscriptions": [{"cmd": 1950}],
+        "key": "789club-sicbo",
+        "slug": "sicbo",
+        "name": "789Club Sicbo",
+        "adapter": "c5live",
+        "gameId": 322,
+        "providerGameId": "sb_77783",
+        "tableId": "77783",
+        "url": "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783",
     },
 ]
 
@@ -440,7 +428,29 @@ class Club789Store:
             return dict(self._status)
 
 
-# ===================== WEBSOCKET CLIENT =====================
+# ===================== WEBSOCKET CLIENTS (CHỈ TX & SICBO) =====================
+
+def _c7_phien_val(raw: Any) -> Any:
+    s = str(raw or "").strip().lstrip("#")
+    if s.isdigit():
+        try:
+            return int(s)
+        except ValueError:
+            pass
+    return raw
+
+
+def _c7_parse_dice_str(raw: Any) -> Optional[Tuple[int, int, int]]:
+    if raw is None:
+        return None
+    s = str(raw).strip()
+    parts = [p for p in re.split(r"[,\-\s]+", s) if p]
+    if len(parts) == 3 and all(re.fullmatch(r"[1-6]", p) for p in parts):
+        return int(parts[0]), int(parts[1]), int(parts[2])
+    if re.fullmatch(r"[1-6]{3}", s):
+        return int(s[0]), int(s[1]), int(s[2])
+    return None
+
 
 class Club789GameSocket:
     def __init__(self, game: Dict[str, Any], session: Club789Session, store: Club789Store) -> None:
@@ -450,53 +460,82 @@ class Club789GameSocket:
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
-    def _parse_and_store(self, msg: Dict[str, Any]) -> None:
+    def _push_dice(self, phien: Any, d1: int, d2: int, d3: int) -> None:
         key = self.game["key"]
+        tong = d1 + d2 + d3
+        is_sicbo = "sicbo" in key
+        kq = "Bão" if (is_sicbo and d1 == d2 == d3) else ("Tài" if tong >= 11 else "Xỉu")
+        self.store.push_entry(key, {
+            "ket_qua": kq,
+            "phien": _c7_phien_val(phien),
+            "xuc_xac": f"{d1} + {d2} + {d3} = {tong}",
+        })
+
+    def _parse_and_store(self, msg: Dict[str, Any]) -> None:
         cmd = msg.get("cmd")
         if cmd in (2100, 2105, 2107, 2110, 2111, 2116, 2106, 1950, 1956, 907):
-            # History array (`htr`)
             htr = msg.get("htr")
             if isinstance(htr, list):
                 for item in htr:
                     if isinstance(item, dict) and item.get("sid") is not None and item.get("d1") is not None:
-                        d1, d2, d3 = int(item["d1"]), int(item["d2"]), int(item["d3"])
-                        tong = d1 + d2 + d3
-                        self.store.push_entry(key, {
-                            "phien": str(item["sid"]),
-                            "thoi_gian": iso_now(),
-                            "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
-                            "tong": tong,
-                            "ket_qua": "Tài" if tong >= 11 else "Xỉu",
-                            "id": key,
-                        })
-            # Single result
+                        self._push_dice(item["sid"], int(item["d1"]), int(item["d2"]), int(item["d3"]))
             sid = msg.get("sid") or msg.get("sessionId")
             if sid is not None and msg.get("d1") is not None and msg.get("d2") is not None and msg.get("d3") is not None:
-                d1, d2, d3 = int(msg["d1"]), int(msg["d2"]), int(msg["d3"])
-                tong = d1 + d2 + d3
-                self.store.push_entry(key, {
-                    "phien": str(sid),
-                    "thoi_gian": iso_now(),
-                    "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
-                    "tong": tong,
-                    "ket_qua": "Tài" if tong >= 11 else "Xỉu",
-                    "id": key,
-                })
+                self._push_dice(sid, int(msg["d1"]), int(msg["d2"]), int(msg["d3"]))
             elif sid is not None and isinstance(msg.get("resultRaw"), str):
-                digits = re.sub(r"\D", "", msg["resultRaw"])
-                if len(digits) >= 3:
-                    d1, d2, d3 = int(digits[0]), int(digits[1]), int(digits[2])
-                    tong = d1 + d2 + d3
-                    self.store.push_entry(key, {
-                        "phien": str(sid),
-                        "thoi_gian": iso_now(),
-                        "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
-                        "tong": tong,
-                        "ket_qua": "Tài" if tong >= 11 else "Xỉu",
-                        "id": key,
-                    })
+                dice = _c7_parse_dice_str(msg["resultRaw"])
+                if dice:
+                    self._push_dice(sid, *dice)
 
-    def _run(self) -> None:
+    def _run_c5live(self) -> None:
+        key = self.game["key"]
+        attempt = 0
+        while not self._stop.is_set():
+            self.store.set_status(key, "connecting")
+            ws: Optional[NativeWebSocket] = None
+            try:
+                headers = {"Origin": c789_origin(), "User-Agent": BROWSER_USER_AGENT}
+                ws = NativeWebSocket(self.game["url"], headers=headers, handshake_timeout_s=20.0)
+                ws.connect()
+                attempt = 0
+                self.store.set_status(key, "authenticated")
+                today = datetime.datetime.now().strftime("%Y-%m-%d")
+                ws.send_now(json.dumps({
+                    "code": 216, "type": "day", "date": today,
+                    "gameId": self.game["providerGameId"], "tableId": self.game["tableId"],
+                }, separators=(",", ":")))
+                while not self._stop.is_set() and not ws.closed:
+                    for raw_data, _ in ws.poll_messages(wait_s=0.1):
+                        try:
+                            frame = json.loads(raw_data.decode("utf-8", errors="replace"))
+                        except Exception:
+                            continue
+                        if not isinstance(frame, dict):
+                            continue
+                        if frame.get("code") == 100 and isinstance(frame.get("history"), list):
+                            for row in frame["history"]:
+                                if isinstance(row, dict):
+                                    dice = _c7_parse_dice_str(row.get("result"))
+                                    sid = row.get("roundNumber") or row.get("roundId")
+                                    if dice and sid is not None:
+                                        self._push_dice(sid, *dice)
+                        elif frame.get("code") == 104:
+                            dice = _c7_parse_dice_str(frame.get("result"))
+                            sid = frame.get("roundNumber") or frame.get("roundId")
+                            if dice and sid is not None:
+                                self._push_dice(sid, *dice)
+            except Exception as exc:
+                self.store.set_status(key, "error", str(exc))
+            finally:
+                if ws is not None:
+                    ws.force_close()
+            if self._stop.is_set():
+                break
+            delay = min(30.0, 2.0 ** min(attempt, 5))
+            attempt += 1
+            self._stop.wait(delay)
+
+    def _run_ws(self) -> None:
         key = self.game["key"]
         attempt = 0
         while not self._stop.is_set():
@@ -559,23 +598,22 @@ class Club789GameSocket:
         if self._thread and self._thread.is_alive():
             return
         self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name=f"Club789-{self.game['slug']}", daemon=True)
+        target = self._run_c5live if self.game.get("adapter") == "c5live" else self._run_ws
+        self._thread = threading.Thread(target=target, name=f"Club789-{self.game['slug']}", daemon=True)
         self._thread.start()
 
     def stop(self) -> None:
         self._stop.set()
 
 
-# ===================== RUNTIME & BLUEPRINT =====================
+# ===================== RUNTIME & BLUEPRINT (CHỈ TX & SICBO) =====================
 
 GAME_ALIASES = {
     "tx": "789club-tx",
     "taixiu": "789club-tx",
     "tai-xiu": "789club-tx",
-    "taixiulive": "789club-taixiu-live",
-    "tai-xiu-live": "789club-taixiu-live",
-    "xocdialive": "789club-xocdia-live",
-    "xoc-dia-live": "789club-xocdia-live",
+    "sicbo": "789club-sicbo",
+    "sicbo-md5": "789club-sicbo",
 }
 
 _STORE = Club789Store()
@@ -594,22 +632,29 @@ def start_background() -> None:
         sess = load_or_login_session()
     except Exception as exc:
         logger.warning("[789Club] Không thể khởi tạo session: %s", redact(exc))
-        _STORE.set_status("789club", "error", str(exc))
-        return
+        sess = None
     for g in GAMES_789:
-        worker = Club789GameSocket(g, sess, _STORE)
-        worker.start()
-        _WORKERS.append(worker)
-    logger.info("[789Club] Đã khởi động %d bàn game", len(_WORKERS))
+        if g.get("adapter") == "c5live" or sess is not None:
+            worker = Club789GameSocket(g, sess, _STORE)  # type: ignore[arg-type]
+            worker.start()
+            _WORKERS.append(worker)
+    logger.info("[789Club] Đã khởi động %d bàn game (Tài Xỉu & Sicbo)", len(_WORKERS))
 
 
 def _build_blueprint():
     try:
-        from flask import Blueprint, jsonify, request
+        from flask import Blueprint, Response, request
     except ImportError:
         return None
 
     club_bp = Blueprint("club789", __name__)
+
+    def _json_utf8(payload: Any, status: int = 200) -> Response:
+        return Response(
+            json.dumps(payload, ensure_ascii=False),
+            status=status,
+            mimetype="application/json; charset=utf-8",
+        )
 
     def _lim() -> int:
         val = request.args.get("limit", 20, type=int)
@@ -617,19 +662,20 @@ def _build_blueprint():
 
     @club_bp.route("/api/789club/games", methods=["GET"])
     def list_games():
-        return jsonify({
+        return _json_utf8({
             "games": [{"key": g["key"], "name": g["name"], "ep": f"/api/789club/{g['slug']}"} for g in GAMES_789]
         })
 
     @club_bp.route("/api/789club/status", methods=["GET"])
     def status():
-        return jsonify({"service": "789Club", "origin": c789_origin(), "apiOrigin": c789_api_origin(), "workers": _STORE.all_status()})
+        return _json_utf8({"service": "789Club", "origin": c789_origin(), "apiOrigin": c789_api_origin(), "workers": _STORE.all_status()})
 
     @club_bp.route("/api/789club/<slug>", methods=["GET"])
     def by_slug(slug: str):
-        key = GAME_ALIASES.get(slug.lower(), f"789club-{slug.lower()}")
-        hist = _STORE.load_key(key)[: _lim()]
-        return jsonify({"game": key, "total": len(hist), "history": hist})
+        key = GAME_ALIASES.get(slug.lower())
+        if not key:
+            return _json_utf8({"error": "Chỉ hỗ trợ 2 game: tx (Tài Xỉu) và sicbo (Sicbo)"}, 404)
+        return _json_utf8(_STORE.load_key(key)[: _lim()])
 
     return club_bp
 
