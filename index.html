@@ -785,15 +785,8 @@
             <a class="open-btn" href="/api/all/predict" target="_blank" rel="noopener">Mở link ↗</a>
           </div>
           <div class="quick-ep-row">
-            <div><code>/api/sunwin/taixiu?limit=10</code> — Sunwin bàn Tài Xỉu (tự lấy domain từ swebv363.json).</div>
-            <div><code>/api/sunwin/sicbo?limit=10</code> — Sunwin Sicbo Tài Phú (x88 / service 3979).</div>
-            <div><code>/api/789club/taixiu?limit=10</code> — 789Club đầy đủ 21 bàn (gộp trong 789club.py).</div>
-            <div><code>/api/sunhot/sicbotaiphu?limit=10</code> — SunHot đầy đủ 20 bàn (gộp trong 789club.py).</div>
-            <a class="open-btn" href="/api/sunwin/taixiu?limit=10" target="_blank" rel="noopener">Mở link ↗</a>
-          </div>
-          <div class="quick-ep-row">
-            <div><code>/api/sunwin/status</code> — Trạng thái đăng nhập &amp; WS Sunwin Tài Xỉu.</div>
-            <a class="open-btn" href="/api/sunwin/status" target="_blank" rel="noopener">Mở link ↗</a>
+            <div><code>/api/sun_789/games</code> — Danh sách full game Sunwin &amp; 789Club (kèm 9 bàn C5 Live).</div>
+            <a class="open-btn" href="/api/sun_789/games" target="_blank" rel="noopener">Mở link ↗</a>
           </div>
         </div>
       </section>
@@ -965,38 +958,8 @@
 
     const GAMES = [
       // Tài Xỉu (20 game + Sao789)
-      { id: 'tx-sunwin', name: 'Sunwin', cat: 'taixiu', ready: true, modes: [
-        { key: 'taixiu', label: 'Tài Xỉu', ep: '/api/sunwin/taixiu' },
-        { key: 'sicbo', label: 'Sicbo Tài Phú (x88)', ep: '/api/sunwin/sicbo' }
-      ] },
-      { id: 'tx-sunhot', name: 'SunHot', cat: 'taixiu', ready: true, modes: [
-        { key: 'taixiu', label: 'Tài Xỉu', ep: '/api/sunhot/taixiu' },
-        { key: 'sicbotaiphu', label: 'Sicbo Tài Phú (x88)', ep: '/api/sunhot/sicbotaiphu' },
-        { key: 'taixiulive', label: 'Tài Xỉu Live', ep: '/api/sunhot/tai-xiu-live' },
-        { key: 'xocdialive', label: 'Xóc Đĩa Live', ep: '/api/sunhot/xoc-dia-live' },
-        { key: 'baucua', label: 'Bầu Cua', ep: '/api/sunhot/bau-cua' },
-        { key: 'c5sicbo', label: 'Sicbo Live (C5)', ep: '/api/sunhot/c5-sicbo-live' },
-        { key: 'c5txjp', label: 'TX Jackpot (C5)', ep: '/api/sunhot/c5-tai-xiu-jackpot' },
-        { key: 'c5xocdia', label: 'Xóc Đĩa (C5)', ep: '/api/sunhot/c5-xoc-dia-live' },
-        { key: 'c5baucua', label: 'Bầu Cua (C5)', ep: '/api/sunhot/c5-bau-cua-live' },
-        { key: 'c5rongho', label: 'Rồng Hổ (C5)', ep: '/api/sunhot/c5-rong-ho-live' },
-        { key: 'c5baccarat', label: 'Baccarat (C5)', ep: '/api/sunhot/c5-baccarat-live' },
-        { key: 'c5roulette', label: 'Roulette (C5)', ep: '/api/sunhot/c5-roulette-live' }
-      ] },
-      { id: 'tx-789club', name: '789Club', cat: 'taixiu', ready: true, modes: [
-        { key: 'taixiu', label: 'Tài Xỉu', ep: '/api/789club/taixiu' },
-        { key: 'taixiulive', label: 'Tài Xỉu Live', ep: '/api/789club/tai-xiu-live' },
-        { key: 'sicbomd5', label: 'Sicbo MD5 / Tài Phú', ep: '/api/789club/sicbo-md5' },
-        { key: 'xocdialive', label: 'Xóc Đĩa Live', ep: '/api/789club/xoc-dia-live' },
-        { key: 'baucua', label: 'Bầu Cua', ep: '/api/789club/bau-cua' },
-        { key: 'c5sicbo', label: 'Sicbo Live (C5)', ep: '/api/789club/c5-sicbo-live' },
-        { key: 'c5txjp', label: 'TX Jackpot (C5)', ep: '/api/789club/c5-tai-xiu-jackpot' },
-        { key: 'c5xocdia', label: 'Xóc Đĩa (C5)', ep: '/api/789club/c5-xoc-dia-live' },
-        { key: 'c5baucua', label: 'Bầu Cua (C5)', ep: '/api/789club/c5-bau-cua-live' },
-        { key: 'c5rongho', label: 'Rồng Hổ (C5)', ep: '/api/789club/c5-rong-ho-live' },
-        { key: 'c5baccarat', label: 'Baccarat (C5)', ep: '/api/789club/c5-baccarat-live' },
-        { key: 'c5roulette', label: 'Roulette (C5)', ep: '/api/789club/c5-roulette-live' }
-      ] },
+      { id: 'tx-sunwin', name: 'Sunwin', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/sunwin/tx' }] },
+      { id: 'tx-789club', name: '789Club', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/789club/tx' }, { key: 'taixiulive', label: 'Tài Xỉu Live', ep: '/api/789club/taixiulive' }, { key: 'xocdialive', label: 'Xóc Đĩa Live', ep: '/api/789club/xocdialive' }] },
       { id: 'tx-hitclub', name: 'HitClub', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/hitclub/tx' }, { key: 'txmd5', label: 'Tài Xỉu MD5', ep: '/api/hitclub/txmd5' }, { key: 'sicbo', label: 'Sicbo', ep: '/api/hitclub/sicbo' }] },
       { id: 'tx-b52club', name: 'B52Club', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/b52club/tx' }, { key: 'txmd5', label: 'Tài Xỉu MD5', ep: '/api/b52club/txmd5' }, { key: 'sicbo', label: 'Sicbo', ep: '/api/b52club/sicbo' }] },
       { id: 'tx-lc79bet', name: 'Lc79Bet', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/lc79bet/tx' }, { key: 'txmd5', label: 'Tài Xỉu MD5', ep: '/api/lc79bet/txmd5' }] },
@@ -1007,7 +970,7 @@
       { id: 'tx-son789', name: 'Son789', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/son789/tx' }] },
       { id: 'tx-sao789', name: 'Sao789', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/sao789/tx' }, { key: 'txmd5', label: 'Tài Xỉu MD5', ep: '/api/sao789/txmd5' }] },
       { id: 'tx-sumclub', name: 'SumClub', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/sumclub/tx' }, { key: 'txmd5', label: 'Tài Xỉu MD5', ep: '/api/sumclub/txmd5' }] },
-      { id: 'tx-sunhot', name: 'SunHot', cat: 'taixiu', ready: false, modes: [] },
+      { id: 'tx-sunhot', name: 'SunHot', cat: 'taixiu', ready: true, modes: [{ key: 'tx', label: 'Tài Xỉu', ep: '/api/sunhot/tx' }, { key: 'sicbo-tai-phu', label: 'Sicbo Tài Phú (x88)', ep: '/api/sunhot/sicbo-tai-phu' }] },
       { id: 'tx-haywin', name: 'HayWin', cat: 'taixiu', ready: false, modes: [] },
       { id: 'tx-hot789', name: 'Hot789', cat: 'taixiu', ready: false, modes: [] },
       { id: 'tx-ta28', name: 'Ta28', cat: 'taixiu', ready: false, modes: [] },
@@ -1017,15 +980,7 @@
       { id: 'tx-z52', name: 'Z52', cat: 'taixiu', ready: false, modes: [] },
 
       // Sicbo
-      { id: 'sb-sunwin', name: 'Sicbo Sunwin', cat: 'sicbo', ready: true, modes: [{ key: 'sicbotaiphu', label: 'Sicbo Tài Phú (x88)', ep: '/api/sunwin/sicbo' }] },
-      { id: 'sb-789club', name: 'Sicbo 789Club', cat: 'sicbo', ready: true, modes: [
-        { key: 'sicbomd5', label: 'Sicbo MD5 / Tài Phú', ep: '/api/789club/sicbo-md5' },
-        { key: 'c5sicbo', label: 'Sicbo Live (C5)', ep: '/api/789club/c5-sicbo-live' }
-      ] },
-      { id: 'sb-sunhot', name: 'Sicbo SunHot', cat: 'sicbo', ready: true, modes: [
-        { key: 'sicbotaiphu', label: 'Sicbo Tài Phú (x88)', ep: '/api/sunhot/sicbotaiphu' },
-        { key: 'c5sicbo', label: 'Sicbo Live (C5)', ep: '/api/sunhot/c5-sicbo-live' }
-      ] },
+      { id: 'sb-x88-taiphu', name: 'Sicbo Tài Phú (x88)', cat: 'sicbo', ready: true, modes: [{ key: 'sicbo-tai-phu', label: 'Sicbo Tài Phú (x88)', ep: '/api/sunhot/sicbo-tai-phu' }] },
       { id: 'sb-b52club', name: 'Sicbo B52Club', cat: 'sicbo', ready: true, modes: [{ key: 'sicbo', label: 'Sicbo', ep: '/api/b52club/sicbo' }] },
       { id: 'sb-hitclub', name: 'Sicbo HitClub', cat: 'sicbo', ready: true, modes: [{ key: 'sicbo', label: 'Sicbo', ep: '/api/hitclub/sicbo' }] },
 

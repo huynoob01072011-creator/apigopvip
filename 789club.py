@@ -1,1758 +1,648 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-789club.py — Gộp TOÀN BỘ 789Club (21 bàn) + SunHot (20 bàn) từ apitestgop.zip
-Bao gồm:
-  - WebSocket Mini/Card games (789-tai-xiu, sunhot-tai-xiu, xóc đĩa, bầu cua, rồng hổ, volta...)
-  - Engine.IO v3 + XOR Sicbo MD5 / Tài Phú (789-sicbo-md5 serviceId 3986, sunhot-sicbo-tai-phu serviceId 3979)
-  - C5 Live public WebSocket streams (Sicbo Live, Tài Xỉu Jackpot, Baccarat, Xóc Đĩa, Bầu Cua, Rồng Hổ, Roulette)
-  - Session manager tự động loginAccessToken / refreshToken (đọc từ file session hoặc env, KHÔNG hardcode mật khẩu/token)
-  - Flask Blueprint: /api/789club/<table>, /api/789/<table>, /api/sunhot/<table>, /api/789club/status, /api/sunhot/status
+789club.py - Gộp toàn bộ core/789club/ thành 1 file Python duy nhất.
+
+Bao gồm đầy đủ:
+  - c789-url: Cấu hình domain web/API (C789_URL, C789_API_ORIGIN).
+  - redact: Che giấu token/password trong log lỗi.
+  - http: Gọi HTTP JSON / Form.
+  - session: Lưu/đọc sessions/789-session.json, tự refresh (loginAccessToken / refreshToken) & relogin.
+  - login: Đăng nhập /id (loginWebHash, secret YICQFXSBCASEMZWKJBQH, lưu deviceId).
+  - ws-client: Kết nối Tài Xỉu (ws-mini, taixiuCommonPlugin cmd 2100), Tài Xỉu Live, Xóc Đĩa Live, C5 Live bằng NativeWebSocket (stdlib).
+  - provider-client: Hỗ trợ sport & volta endpoints.
+  - Flask Blueprint: Cung cấp API /api/789club/<slug> cho app.py.
 """
 
 from __future__ import annotations
 
-import asyncio
 import base64
+import datetime
+import hashlib
 import json
 import logging
 import os
 import re
+import secrets
 import threading
 import time
 import urllib.parse
-from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import requests
-from flask import Blueprint, jsonify, request
+from sunwin import NativeWebSocket, decode_msgpack, http_request
 
-import algo
-import storage
+try:
+    import storage
+except ImportError:
+    storage = None  # type: ignore
 
-logger = logging.getLogger("789club_sunhot")
-bp = Blueprint("c789_sunhot", __name__)
+logger = logging.getLogger("789club")
 
-BASE_DIR = Path(__file__).resolve().parent
-USER_AGENT = (
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_C789_URL = "https://play.789club.hamburg"
+DEFAULT_API_ORIGIN = "https://api.atpman.net"
+DEFAULT_LOGIN_SECRET = "YICQFXSBCASEMZWKJBQH"
+# Dữ liệu JSON đã gộp trực tiếp vào code (không cần thư mục account/, sessions/, data/)
+EMBEDDED_ACCOUNT_DATA = {"accounts": [{"username": "qqaassdd", "password": "111222333L"}]}
+EMBEDDED_DEVICE_ID = "aywgPc97q4PpTBVWb0g"
+EMBEDDED_SESSION_DATA = {"accessToken": "b6fa7c9c03854ffeaaa35824ccec60f2", "refreshToken": "36f5b75c08b24f7fa78821e3bf7d288f.144a3efc2d944e33b39e7b65c73ff1f8", "expireIn": 1798359740385, "info": {"ipAddress": "2401:d800:2719:3233:5160:d0c9:79e7:93fa", "wsToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW5kZXIiOjAsImNhblZpZXdTdGF0IjpmYWxzZSwiZGlzcGxheU5hbWUiOiJkZnl1dmdzYmFobmoiLCJib3QiOjAsImlzTWVyY2hhbnQiOmZhbHNlLCJ2ZXJpZmllZEJhbmtBY2NvdW50IjpmYWxzZSwicGxheUV2ZW50TG9iYnkiOmZhbHNlLCJjdXN0b21lcklkIjo3Mzc3NjIwNCwiYWZmSWQiOiI3ODkiLCJiYW5uZWQiOmZhbHNlLCJicmFuZCI6Ijc4OS5jbHViIiwiZW1haWwiOiIiLCJ0aW1lc3RhbXAiOjE3OTgzNTg1NDAzODUsImxvY2tHYW1lcyI6W10sImFtb3VudCI6MCwibG9ja0NoYXQiOmZhbHNlLCJwaG9uZVZlcmlmaWVkIjpmYWxzZSwiaXBBZGRyZXNzIjoiMjQwMTpkODAwOjI3MTk6MzIzMzo1MTYwOmQwYzk6NzllNzo5M2ZhIiwibXV0ZSI6ZmFsc2UsImF2YXRhciI6Imh0dHBzOi8vYXBpLnhldWkuaW8vaW1hZ2VzL2F2YXRhci9hdmF0YXJfMjAucG5nIiwicGxhdGZvcm1JZCI6NCwidXNlcklkIjoiMmE3YmJlYzUtZmJiZC00MzNhLWE3NzQtYTZmMjc3ZDc2YzEwIiwiZW1haWxWZXJpZmllZCI6bnVsbCwicmVnVGltZSI6MTc5NjkwNzE5MjQ1MCwicGhvbmUiOiIiLCJkZXBvc2l0IjpmYWxzZSwidXNlcm5hbWUiOiJTOF9xcWFhc3NkZCJ9.hU_8Ba_dwyb6eq6gjXyadP0PVVXQRZ-zr04kgQvuvaE", "locale": "vi", "userId": "2a7bbec5-fbbd-433a-a774-a6f277d76c10", "username": "S8_qqaassdd", "timestamp": 1798358540385, "refreshToken": "36f5b75c08b24f7fa78821e3bf7d288f.144a3efc2d944e33b39e7b65c73ff1f8"}, "signature": "05E04BC409491AC68D06C6D1B47C52CFA43F7C0968966D587606C0798CB2437BA25B995AD2DAD6EC99D1AE12C3453FC4B747059139B539A20465DFEB69AFE5300161F9DF8686E04E673B80E3B77C9E75621C1C996E424B38B127EC1403BE4915E6709556710C36F2134B06168A823041457323031F6E542D68183EB682F41D88", "wsToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJnZW5kZXIiOjAsImNhblZpZXdTdGF0IjpmYWxzZSwiZGlzcGxheU5hbWUiOiJkZnl1dmdzYmFobmoiLCJib3QiOjAsImlzTWVyY2hhbnQiOmZhbHNlLCJ2ZXJpZmllZEJhbmtBY2NvdW50IjpmYWxzZSwicGxheUV2ZW50TG9iYnkiOmZhbHNlLCJjdXN0b21lcklkIjo3Mzc3NjIwNCwiYWZmSWQiOiI3ODkiLCJiYW5uZWQiOmZhbHNlLCJicmFuZCI6Ijc4OS5jbHViIiwiZW1haWwiOiIiLCJ0aW1lc3RhbXAiOjE3OTgzNTg1NDAzODUsImxvY2tHYW1lcyI6W10sImFtb3VudCI6MCwibG9ja0NoYXQiOmZhbHNlLCJwaG9uZVZlcmlmaWVkIjpmYWxzZSwiaXBBZGRyZXNzIjoiMjQwMTpkODAwOjI3MTk6MzIzMzo1MTYwOmQwYzk6NzllNzo5M2ZhIiwibXV0ZSI6ZmFsc2UsImF2YXRhciI6Imh0dHBzOi8vYXBpLnhldWkuaW8vaW1hZ2VzL2F2YXRhci9hdmF0YXJfMjAucG5nIiwicGxhdGZvcm1JZCI6NCwidXNlcklkIjoiMmE3YmJlYzUtZmJiZC00MzNhLWE3NzQtYTZmMjc3ZDc2YzEwIiwiZW1haWxWZXJpZmllZCI6bnVsbCwicmVnVGltZSI6MTc5NjkwNzE5MjQ1MCwicGhvbmUiOiIiLCJkZXBvc2l0IjpmYWxzZSwidXNlcm5hbWUiOiJTOF9xcWFhc3NkZCJ9.hU_8Ba_dwyb6eq6gjXyadP0PVVXQRZ-zr04kgQvuvaE", "message": "Thành công"}
+EMBEDDED_INITIAL_HISTORY = {
+    "789club-tx": [{"phien": "3265235", "thoi_gian": "2026-12-27T08:02:35.448Z", "xuc_xac_1": 1, "xuc_xac_2": 1, "xuc_xac_3": 3, "tong": 5, "ket_qua": "Xỉu", "id": "789club-tx"}],
+}
+
+DEFAULT_SESSION_FILE = ""
+DEFAULT_ACCOUNT_FILE = ""
+
+BROWSER_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/158.0.0.0 Safari/537.36"
+    "Chrome/138.0.0.0 Safari/537.36"
 )
 
-# Cấu hình domain (đổi qua biến môi trường nếu domain xoay)
-DEFAULT_C789_URL = os.environ.get("C789_URL", "https://play.789club.hamburg").rstrip("/")
-DEFAULT_C789_API = os.environ.get("C789_API_ORIGIN", "https://api.atpman.net").rstrip("/")
-DEFAULT_C789_SICBO_API = os.environ.get("C789_SICBO_API", "https://api.xeuigogo.info").rstrip("/")
-DEFAULT_C789_SICBO_WS = os.environ.get("C789_SICBO_WS", "wss://wsg02.xeuigogo.info/socket.io/")
+_SENSITIVE_RE = re.compile(
+    r"(?i)(token|password|signature|authorization|refreshToken|accessToken|wsToken|secret)"
+    r"([\"']?\s*[:=]\s*[\"']?)([^\"'\s&,}]+)"
+)
 
-DEFAULT_SUNHOT_URL = os.environ.get("SUNHOT_URL", "https://web.sunhot1.win").rstrip("/")
-DEFAULT_SUNHOT_API = os.environ.get("SUNHOT_API_ORIGIN", "https://api.caithiaxaonam.fun").rstrip("/")
-DEFAULT_SUNHOT_SICBO_API = os.environ.get("SUNHOT_SICBO_API", f"{DEFAULT_SUNHOT_API}/api").rstrip("/")
-DEFAULT_SUNHOT_SICBO_WS = os.environ.get("SUNHOT_SICBO_WS", DEFAULT_SUNHOT_API.replace("http", "ws", 1) + "/socket.io/")
-
-C789_GAMES: List[Dict[str, Any]] = [
-  {
-    "key": "789-tai-xiu",
-    "name": "789 Tài Xỉu",
-    "brand": "789",
-    "gameId": 100,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-mini.atpman.net/websocket",
-    "zone": "MiniGame",
-    "pingZone": "Simms",
-    "plugin": "taixiuCommonPlugin",
-    "tokenQuery": true,
-    "loginUsername": "empty",
-    "loginPassword": "empty",
-    "loginExtra": {},
-    "subscriptions": [
-      {
-        "cmd": 2100
-      }
-    ],
-    "snapshotCommands": [
-      2100,
-      2105,
-      2107,
-      2110,
-      2111
-    ],
-    "resultCommands": [
-      2116,
-      2106
-    ]
-  },
-  {
-    "key": "789-tai-xiu-live",
-    "name": "789 Tài Xỉu Live",
-    "brand": "789",
-    "gameId": 305,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-taixiu-ls.atpman.net/websocket",
-    "zone": "Livestream",
-    "pingZone": "Livestream",
-    "plugin": "TaiXiuLivestreamPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
+GAMES_789: List[Dict[str, Any]] = [
+    {
+        "key": "789club-tx",
+        "slug": "taixiu",
+        "name": "789Club Tài Xỉu",
+        "gameId": 100,
+        "url": "wss://ws-mini.atpman.net/websocket",
+        "zone": "MiniGame",
+        "plugin": "taixiuCommonPlugin",
+        "pingZone": "Simms",
+        "tokenQuery": True,
+        "subscriptions": [{"cmd": 2100}],
     },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "789-sun-phung",
-    "name": "789 Sun Phụng (IronMan)",
-    "brand": "789",
-    "gameId": 506,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-game.atpman.net/ironman",
-    "zone": "XGame",
-    "pingZone": "XGame",
-    "plugin": "SunPhungPlugin",
-    "tokenQuery": false,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
+    {
+        "key": "789club-taixiu-live",
+        "slug": "taixiulive",
+        "name": "789Club Tài Xỉu Live",
+        "gameId": 305,
+        "url": "wss://ws-taixiu-ls.atpman.net/websocket",
+        "zone": "Livestream",
+        "plugin": "TaiXiuLivestreamPlugin",
+        "pingZone": "Livestream",
+        "tokenQuery": True,
+        "subscriptions": [{"cmd": 1950}],
     },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "789-sun-rong",
-    "name": "789 Sun Rồng",
-    "brand": "789",
-    "gameId": 501,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-game.atpman.net/dragonwheel",
-    "zone": "XGame",
-    "pingZone": "XGame",
-    "plugin": "DragonWheelPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
+    {
+        "key": "789club-xocdia-live",
+        "slug": "xocdialive",
+        "name": "789Club Xóc Đĩa Live",
+        "gameId": 306,
+        "url": "wss://ws-xocdia-ls.atpman.net/websocket",
+        "zone": "Livestream",
+        "plugin": "ShakeDiskLivestreamPlugin",
+        "pingZone": "Livestream",
+        "tokenQuery": True,
+        "subscriptions": [{"cmd": 1950}],
     },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      1956,
-      1962
-    ]
-  },
-  {
-    "key": "789-sun-rong-ho",
-    "name": "789 Sun Rồng Hổ",
-    "brand": "789",
-    "gameId": 507,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-game.atpman.net/dragontiger",
-    "zone": "ShakeDisk",
-    "pingZone": "Simms",
-    "plugin": "DragonTigerPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "789-xoc-dia-live",
-    "name": "789 Xóc Đĩa Live",
-    "brand": "789",
-    "gameId": 306,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-xocdia-ls.atpman.net/websocket",
-    "zone": "Livestream",
-    "pingZone": "Livestream",
-    "plugin": "ShakeDiskLivestreamPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "789-xoc-dia-tu-linh",
-    "name": "789 Xóc Đĩa Con Mực",
-    "brand": "789",
-    "gameId": 14,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-xdcm.atpman.net/websocket",
-    "zone": "ShakeDisk",
-    "pingZone": "Simms",
-    "plugin": "SD_ConMucPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "789-bau-cua-loc-thu",
-    "name": "789 Bầu Cua Lộc Thú",
-    "brand": "789",
-    "gameId": 16,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-xdcm.atpman.net/websocket",
-    "zone": "ShakeDisk",
-    "pingZone": "Simms",
-    "plugin": "BauCuaPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "789-bau-cua",
-    "name": "789 Bầu Cua",
-    "brand": "789",
-    "gameId": 12,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://ws-card.atpman.net/websocket",
-    "zone": "Simms",
-    "pingZone": "Simms",
-    "plugin": "channelPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "joinRoom": true,
-    "subscriptions": [
-      {
-        "cmd": 307,
-        "gid": 12,
-        "aid": 1
-      }
-    ],
-    "snapshotCommands": [
-      202
-    ],
-    "resultCommands": [
-      1104
-    ]
-  },
-  {
-    "key": "789-c5-rong-ho-live",
-    "name": "789 Rồng Hổ Live (C5)",
-    "brand": "789",
-    "gameId": 320,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "dt_314",
-    "tableId": "314",
-    "providerUrl": "wss://dragon-api.streamingtp.com/ws?gameId=dt_314&tableId=314",
-    "openRequests": []
-  },
-  {
-    "key": "789-c5-xoc-dia-live",
-    "name": "789 Xóc Đĩa Live (C5)",
-    "brand": "789",
-    "gameId": 321,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "xd_77786",
-    "tableId": "77786",
-    "providerUrl": "wss://xocdia-api.streamingtp.com/ws?gameId=xd_77786&tableId=77786",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "xd_77786",
-        "tableId": "77786"
-      }
-    ]
-  },
-  {
-    "key": "789-c5-sicbo-live",
-    "name": "789 Sicbo Live (C5)",
-    "brand": "789",
-    "gameId": 322,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "sb_77783",
-    "tableId": "77783",
-    "providerUrl": "wss://sicbo-api.streamingtp.com/ws?tableId=77783&gameId=sb_77783",
-    "openRequests": [
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "sb_77783",
-        "tableId": "77783"
-      }
-    ]
-  },
-  {
-    "key": "789-c5-bau-cua-live",
-    "name": "789 Bầu Cua Live (C5)",
-    "brand": "789",
-    "gameId": 323,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "bc_77784",
-    "tableId": "77784",
-    "providerUrl": "wss://baucua-api.streamingtp.com/ws?tableId=77784&gameId=bc_77784",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "bc_77784",
-        "tableId": "77784"
-      },
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "bc_77784",
-        "tableId": "77784"
-      }
-    ]
-  },
-  {
-    "key": "789-c5-baccarat-live",
-    "name": "789 Baccarat Live (C5)",
-    "brand": "789",
-    "gameId": 324,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "bacca_77778",
-    "tableId": "77778",
-    "providerUrl": "wss://baccarat-api.streamingtp.com/ws?tableId=77778&gameId=bacca_77778",
-    "openRequests": [
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "bacca_77778",
-        "tableId": "77778"
-      }
-    ]
-  },
-  {
-    "key": "789-c5-tai-xiu-jackpot",
-    "name": "789 Tài Xỉu Jackpot (C5)",
-    "brand": "789",
-    "gameId": 327,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "sb_77782",
-    "tableId": "77782",
-    "providerUrl": "wss://api.streamingtp.com/ws?gameId=sb_77782&tableId=77782",
-    "openRequests": []
-  },
-  {
-    "key": "789-c5-baccarat-long-bao",
-    "name": "789 Baccarat Long Bảo (C5)",
-    "brand": "789",
-    "gameId": 328,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "bacca_77779",
-    "tableId": "77779",
-    "providerUrl": "wss://api.streamingtp.com/ws?tableId=77779&gameId=bacca_77779",
-    "openRequests": [
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "bacca_77779",
-        "tableId": "77779"
-      }
-    ]
-  },
-  {
-    "key": "789-c5-xoc-dia-jackpot",
-    "name": "789 Xóc Đĩa Jackpot (C5)",
-    "brand": "789",
-    "gameId": 329,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "xd_77785",
-    "tableId": "77785",
-    "providerUrl": "wss://xocdia-api.streamingtp.com/ws?tableId=77785&gameId=xd_77785",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "xd_77785",
-        "tableId": "77785"
-      }
-    ]
-  },
-  {
-    "key": "789-c5-roulette-live",
-    "name": "789 Roulette (C5)",
-    "brand": "789",
-    "gameId": 435,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "lctp_roulette_77886",
-    "tableId": "77886",
-    "providerUrl": "wss://roulette-bw-api.streamingtp.com/ws?tableId=77886&gameId=lctp_roulette_77886",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "lctp_roulette_77886",
-        "tableId": "77886"
-      },
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "lctp_roulette_77886",
-        "tableId": "77886"
-      }
-    ]
-  },
-  {
-    "key": "789-sun-the-thao",
-    "name": "789 Sun Thể Thao",
-    "brand": "789",
-    "gameId": 300,
-    "adapter": "sport",
-    "snapshotCommands": [],
-    "resultCommands": []
-  },
-  {
-    "key": "789-volta",
-    "name": "789 Volta",
-    "brand": "789",
-    "gameId": 313,
-    "adapter": "volta",
-    "snapshotCommands": [],
-    "resultCommands": []
-  },
-  {
-    "key": "789-sicbo-md5",
-    "name": "789 Sicbo MD5 / Tài Phú",
-    "brand": "789",
-    "gameId": 407,
-    "adapter": "sicbo",
-    "snapshotCommands": [],
-    "resultCommands": [],
-    "serviceId": "3986",
-    "providerApi": "https://api.xeuigogo.info",
-    "providerSocket": "wss://wsg02.xeuigogo.info/socket.io/"
-  }
 ]
 
-SUNHOT_GAMES: List[Dict[str, Any]] = [
-  {
-    "key": "sunhot-tai-xiu",
-    "name": "SUNHOT Tài Xỉu",
-    "brand": "sunhot",
-    "gameId": 100,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/mini",
-    "zone": "MiniGame",
-    "pingZone": "Simms",
-    "plugin": "taixiuPlugin",
-    "tokenQuery": true,
-    "loginUsername": "empty",
-    "loginExtra": {},
-    "subscriptions": [
-      {
-        "cmd": 1005
-      }
-    ],
-    "snapshotCommands": [
-      1005
-    ],
-    "resultCommands": [
-      1003,
-      1004
-    ]
-  },
-  {
-    "key": "sunhot-xoc-dia-tu-linh-chu-tuoc",
-    "name": "SUNHOT Xóc Đĩa Tứ Linh - Hoa Chu Tước",
-    "brand": "sunhot",
-    "gameId": 14,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/xocdiatulinh",
-    "zone": "ShakeDisk",
-    "pingZone": "Simms",
-    "plugin": "SD_HoaChuTuocPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "sunhot-bau-cua",
-    "name": "SUNHOT Bầu Cua",
-    "brand": "sunhot",
-    "gameId": 12,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/table",
-    "zone": "Simms",
-    "pingZone": "Simms",
-    "plugin": "channelPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "joinRoom": true,
-    "subscriptions": [
-      {
-        "cmd": 307,
-        "gid": 12,
-        "aid": 1
-      }
-    ],
-    "snapshotCommands": [
-      202
-    ],
-    "resultCommands": [
-      1104
-    ]
-  },
-  {
-    "key": "sunhot-sun-lan",
-    "name": "SUNHOT Lân",
-    "brand": "sunhot",
-    "gameId": 508,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/sunlan",
-    "zone": "ShakeDisk",
-    "pingZone": "Simms",
-    "plugin": "QilinPlugin",
-    "tokenQuery": false,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "sunhot-sun-phung",
-    "name": "SUNHOT Phụng",
-    "brand": "sunhot",
-    "gameId": 506,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/sunphung",
-    "zone": "XGame",
-    "pingZone": "XGame",
-    "plugin": "SunPhungPlugin",
-    "tokenQuery": false,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "sunhot-sun-rong",
-    "name": "SUNHOT Rồng",
-    "brand": "sunhot",
-    "gameId": 501,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/sundragon",
-    "zone": "XGame",
-    "pingZone": "XGame",
-    "plugin": "DragonWheelPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      1956,
-      1962
-    ]
-  },
-  {
-    "key": "sunhot-sun-rong-ho",
-    "name": "SUNHOT Rồng Hổ",
-    "brand": "sunhot",
-    "gameId": 507,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/rongho",
-    "zone": "ShakeDisk",
-    "pingZone": "Simms",
-    "plugin": "DragonTigerPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true,
-      "slom": false
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "sunhot-tai-xiu-live",
-    "name": "SUNHOT Tài Xỉu Live",
-    "brand": "sunhot",
-    "gameId": 305,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/taixiulive",
-    "zone": "Livestream",
-    "pingZone": "Livestream",
-    "plugin": "TaiXiuLivestreamPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "sunhot-xoc-dia-live",
-    "name": "SUNHOT Xóc Đĩa Live",
-    "brand": "sunhot",
-    "gameId": 306,
-    "adapter": "ws",
-    "encoding": "json",
-    "url": "wss://api.caithiaxaonam.fun/ws/xocdialive",
-    "zone": "Livestream",
-    "pingZone": "Livestream",
-    "plugin": "ShakeDiskLivestreamPlugin",
-    "tokenQuery": true,
-    "loginExtra": {
-      "pid": 4,
-      "subi": true
-    },
-    "subscriptions": [
-      {
-        "cmd": 1950
-      }
-    ],
-    "snapshotCommands": [
-      1950,
-      202
-    ],
-    "resultCommands": [
-      907,
-      1956
-    ]
-  },
-  {
-    "key": "sunhot-sicbo-tai-phu",
-    "name": "SUNHOT Sicbo Tài Phú",
-    "brand": "sunhot",
-    "gameId": 407,
-    "adapter": "sicbo",
-    "encoding": "json",
-    "snapshotCommands": [
-      "table"
-    ],
-    "resultCommands": [
-      "pse"
-    ],
-    "serviceId": "3979"
-  },
-  {
-    "key": "sunhot-volta",
-    "name": "SUNHOT Volta",
-    "brand": "sunhot",
-    "gameId": 313,
-    "adapter": "volta",
-    "encoding": "json",
-    "snapshotCommands": [
-      "event"
-    ],
-    "resultCommands": [
-      "event"
-    ]
-  },
-  {
-    "key": "sunhot-c5-rong-ho-live",
-    "name": "SUNHOT Rồng Hổ Live (C5)",
-    "brand": "sunhot",
-    "gameId": 320,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "dt_314",
-    "tableId": "314",
-    "providerUrl": "wss://dragon-api.streamingtp.com/ws?gameId=dt_314&tableId=314",
-    "openRequests": []
-  },
-  {
-    "key": "sunhot-c5-xoc-dia-live",
-    "name": "SUNHOT Xóc Đĩa Live (C5)",
-    "brand": "sunhot",
-    "gameId": 321,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "xd_77786",
-    "tableId": "77786",
-    "providerUrl": "wss://xocdia-api.streamingtp.com/ws?gameId=xd_77786&tableId=77786",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "xd_77786",
-        "tableId": "77786"
-      }
-    ]
-  },
-  {
-    "key": "sunhot-c5-sicbo-live",
-    "name": "SUNHOT Sicbo Live (C5)",
-    "brand": "sunhot",
-    "gameId": 322,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "sb_77783",
-    "tableId": "77783",
-    "providerUrl": "wss://sicbo-api.streamingtp.com/ws?gameId=sb_77783&tableId=77783",
-    "openRequests": [
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "sb_77783",
-        "tableId": "77783"
-      }
-    ]
-  },
-  {
-    "key": "sunhot-c5-bau-cua-live",
-    "name": "SUNHOT Bầu Cua Live (C5)",
-    "brand": "sunhot",
-    "gameId": 323,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "bc_77784",
-    "tableId": "77784",
-    "providerUrl": "wss://baucua-api.streamingtp.com/ws?gameId=bc_77784&tableId=77784",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "bc_77784",
-        "tableId": "77784"
-      },
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "bc_77784",
-        "tableId": "77784"
-      }
-    ]
-  },
-  {
-    "key": "sunhot-c5-baccarat-live",
-    "name": "SUNHOT Baccarat Live (C5)",
-    "brand": "sunhot",
-    "gameId": 324,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "bacca_77778",
-    "tableId": "77778",
-    "providerUrl": "wss://baccarat-api.streamingtp.com/ws?gameId=bacca_77778&tableId=77778",
-    "openRequests": [
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "bacca_77778",
-        "tableId": "77778"
-      }
-    ]
-  },
-  {
-    "key": "sunhot-c5-tai-xiu-jackpot",
-    "name": "SUNHOT Tài Xỉu Jackpot (C5)",
-    "brand": "sunhot",
-    "gameId": 327,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "sb_77782",
-    "tableId": "77782",
-    "providerUrl": "wss://sicbo-api.streamingtp.com/ws?gameId=sb_77782&tableId=77782",
-    "openRequests": []
-  },
-  {
-    "key": "sunhot-c5-baccarat-long-bao",
-    "name": "SUNHOT Baccarat Long Bảo (C5)",
-    "brand": "sunhot",
-    "gameId": 328,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "bacca_77779",
-    "tableId": "77779",
-    "providerUrl": "wss://baccarat-api.streamingtp.com/ws?gameId=bacca_77779&tableId=77779",
-    "openRequests": [
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "bacca_77779",
-        "tableId": "77779"
-      }
-    ]
-  },
-  {
-    "key": "sunhot-c5-xoc-dia-jackpot",
-    "name": "SUNHOT Xóc Đĩa Jackpot (C5)",
-    "brand": "sunhot",
-    "gameId": 329,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "xd_77785",
-    "tableId": "77785",
-    "providerUrl": "wss://xocdia-api.streamingtp.com/ws?gameId=xd_77785&tableId=77785",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "xd_77785",
-        "tableId": "77785"
-      }
-    ]
-  },
-  {
-    "key": "sunhot-c5-roulette-live",
-    "name": "SUNHOT Roulette (C5)",
-    "brand": "sunhot",
-    "gameId": 435,
-    "adapter": "c5live",
-    "snapshotCommands": [
-      100,
-      101
-    ],
-    "resultCommands": [
-      104
-    ],
-    "providerGameId": "lctp_roulette_77886",
-    "tableId": "77886",
-    "providerUrl": "wss://roulette-bw-api.streamingtp.com/ws?gameId=lctp_roulette_77886&tableId=77886",
-    "openRequests": [
-      {
-        "code": 211,
-        "gameId": "lctp_roulette_77886",
-        "tableId": "77886"
-      },
-      {
-        "code": 216,
-        "type": "day",
-        "date": "TODAY",
-        "gameId": "lctp_roulette_77886",
-        "tableId": "77886"
-      }
-    ]
-  }
-]
 
-ALL_GAMES: Dict[str, Dict[str, Any]] = {g["key"]: g for g in (C789_GAMES + SUNHOT_GAMES)}
-GAME_KEYS_789: List[str] = [g["key"] for g in C789_GAMES]
-GAME_KEYS_SUNHOT: List[str] = [g["key"] for g in SUNHOT_GAMES]
+# ===================== UTILS & REDACT =====================
 
-_status_lock = threading.Lock()
-_status_map: Dict[str, Dict[str, Any]] = {}
-_seen_sessions: Dict[str, set] = {}
-_started = False
-_stop_event = threading.Event()
+def now_ms() -> int:
+    return int(time.time() * 1000)
 
 
-def _set_status(key: str, status: str, error: Optional[str] = None) -> None:
-    with _status_lock:
-        entry = _status_map.setdefault(key, {"key": key, "name": ALL_GAMES.get(key, {}).get("name", key)})
-        entry["status"] = status
-        entry["error"] = error
-        entry["updated_at"] = datetime.now(timezone.utc).isoformat()
+def iso_now() -> str:
+    return (
+        datetime.datetime.now(datetime.timezone.utc)
+        .isoformat(timespec="milliseconds")
+        .replace("+00:00", "Z")
+    )
 
 
-def _record_row(key: str, phien: Any, dice: Optional[List[int]] = None, total: Optional[int] = None,
-                ket_qua: str = "", md5_val: str = "") -> bool:
-    try:
-        phien_int = int(phien)
-    except (TypeError, ValueError):
-        return False
-    with _status_lock:
-        seen = _seen_sessions.setdefault(key, set())
-        if phien_int in seen:
-            return False
-        seen.add(phien_int)
-        if len(seen) > 1000:
-            # Giữ lại 500 phiên gần nhất
-            keep = sorted(seen)[-500:]
-            _seen_sessions[key] = set(keep)
+def redact(text: Any) -> str:
+    return _SENSITIVE_RE.sub(r"\1\2[REDACTED]", str(text or ""))
 
-    if dice and len(dice) == 3 and total is None:
-        total = sum(int(x) for x in dice)
-    if not ket_qua and total is not None:
-        ket_qua = "Tài" if int(total) >= 11 else "Xỉu"
 
-    rows = storage.load(key)
-    if not isinstance(rows, list):
-        rows = []
-    if any(str(r.get("phien")) == str(phien_int) for r in rows[:30]):
-        return False
+def _normalize_origin(value: str, label: str = "C789_URL") -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        raise ValueError(f"Invalid {label}: empty")
+    if not re.match(r"^https?://", raw, re.IGNORECASE):
+        raw = f"https://{raw}"
+    parsed = urllib.parse.urlsplit(raw)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"Invalid {label}: {raw}")
+    return f"{parsed.scheme.lower()}://{parsed.netloc}"
 
-    row: Dict[str, Any] = {
-        "phien": phien_int,
-        "ket_qua": ket_qua,
-        "last_update": datetime.now(timezone.utc).isoformat(),
+
+def c789_origin() -> str:
+    return _normalize_origin(os.environ.get("C789_URL", DEFAULT_C789_URL), "C789_URL")
+
+
+def c789_api_origin() -> str:
+    return _normalize_origin(os.environ.get("C789_API_ORIGIN", DEFAULT_API_ORIGIN), "C789_API_ORIGIN")
+
+
+# ===================== HTTP HELPERS =====================
+
+def get_json(
+    url: str,
+    *,
+    token: Optional[str] = None,
+    method: str = "GET",
+    body: Optional[Dict[str, Any]] = None,
+    headers: Optional[Dict[str, str]] = None,
+    timeout_ms: int = 20000,
+) -> Dict[str, Any]:
+    hdrs = {
+        "Accept": "application/json",
+        "Origin": c789_origin(),
+        "Referer": f"{c789_origin()}/",
+        "User-Agent": BROWSER_USER_AGENT,
     }
-    if dice and len(dice) == 3:
-        row["xuc_xac"] = [int(x) for x in dice]
-        row["tong"] = int(total if total is not None else sum(int(x) for x in dice))
-    if md5_val:
-        row["md5"] = md5_val
+    if token:
+        hdrs["Authorization"] = token
+    payload_str = None
+    if body is not None:
+        hdrs["Content-Type"] = "application/json"
+        payload_str = json.dumps(body, separators=(",", ":"))
+    if headers:
+        hdrs.update(headers)
+    res = http_request(url, method=method, headers=hdrs, body=payload_str, timeout_ms=timeout_ms)
+    code = int(res.get("status_code", 0))
+    if code < 200 or code >= 300:
+        parsed_u = urllib.parse.urlsplit(url)
+        raise RuntimeError(f"HTTP {code} at {parsed_u.scheme}://{parsed_u.netloc}{parsed_u.path}")
+    return json.loads(res.get("body") or "{}")
 
-    rows.insert(0, row)
-    rows.sort(key=lambda x: int(x.get("phien", 0)) if str(x.get("phien", "")).isdigit() else 0, reverse=True)
-    storage.save(key, rows[:200])
-    return True
 
-
-def _unwrap_auth(val: Any) -> Optional[Dict[str, Any]]:
-    cur = val
+def unwrap_authentication(value: Any) -> Dict[str, Any]:
+    cur = value
     for _ in range(5):
         if not isinstance(cur, dict):
-            return None
+            break
         if cur.get("accessToken") and cur.get("info") and cur.get("signature"):
             return cur
         cur = cur.get("data")
-    return None
+    raise RuntimeError("Missing accessToken/info/signature in 789Club session response")
 
 
-class BrandSession:
-    """Quản lý session (load từ JSON file hoặc env, tự refresh qua loginAccessToken / refreshToken)."""
+# ===================== AUTH & SESSION =====================
 
-    def __init__(self, brand: str, api_base: str, origin: str, session_file: Path, env_token_key: str) -> None:
-        self.brand = brand
-        self.api_base = api_base.rstrip("/")
-        self.origin = origin.rstrip("/")
-        self.session_file = session_file
-        self.env_token_key = env_token_key
-        self._lock = threading.Lock()
-        self.auth: Optional[Dict[str, Any]] = None
-        self._load()
+def login_hash(
+    username: str,
+    password: str,
+    device_id: str,
+    timestamp: str,
+    platform_id: int = 4,
+    secret: str = DEFAULT_LOGIN_SECRET,
+) -> str:
+    raw = f"{username}{password}{platform_id}{device_id}{timestamp}{secret}"
+    return hashlib.md5(raw.encode("utf-8")).hexdigest().lower()
 
-    def _load(self) -> None:
-        if self.session_file.exists():
-            try:
-                raw = json.loads(self.session_file.read_text(encoding="utf-8"))
-                self.auth = _unwrap_auth(raw)
-            except Exception as exc:
-                logger.warning("[%s] Không đọc được %s: %s", self.brand, self.session_file.name, exc)
 
-    def _save(self) -> None:
-        if not self.auth:
-            return
+def _get_device_id(session_file: str) -> str:
+    if EMBEDDED_DEVICE_ID:
+        return EMBEDDED_DEVICE_ID
+    if session_file and os.path.exists(f"{session_file}.device"):
         try:
-            tmp = self.session_file.with_suffix(".tmp")
-            tmp.write_text(json.dumps(self.auth, ensure_ascii=False, indent=2), encoding="utf-8")
-            os.replace(tmp, self.session_file)
+            with open(f"{session_file}.device", "r", encoding="utf-8") as fh:
+                val = fh.read().strip()
+            if val:
+                return val
         except Exception:
             pass
+    raw = base64.b64encode(secrets.token_bytes(15)).decode("ascii")
+    return re.sub(r"[^a-zA-Z0-9]", "", raw)[:20] or secrets.token_hex(10)
+
+
+def load_account(account_file: str = DEFAULT_ACCOUNT_FILE) -> Tuple[str, str]:
+    env_u = os.environ.get("C789_USERNAME", "").strip()
+    env_p = os.environ.get("C789_PASSWORD", "").strip()
+    if env_u and env_p:
+        return env_u, env_p
+    if account_file and os.path.exists(account_file):
+        try:
+            with open(account_file, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            accounts = data.get("accounts") if isinstance(data, dict) else None
+            if isinstance(accounts, list) and accounts:
+                first = accounts[0]
+                if isinstance(first, dict) and first.get("username") and first.get("password"):
+                    return str(first["username"]), str(first["password"])
+        except Exception:
+            pass
+    accounts = EMBEDDED_ACCOUNT_DATA.get("accounts") if isinstance(EMBEDDED_ACCOUNT_DATA, dict) else None
+    if isinstance(accounts, list) and accounts:
+        first = accounts[0]
+        if isinstance(first, dict) and first.get("username") and first.get("password"):
+            return str(first["username"]), str(first["password"])
+    return "", ""
+
+
+class Club789Session:
+    def __init__(self, auth: Dict[str, Any], file: str = DEFAULT_SESSION_FILE, api_origin: Optional[str] = None) -> None:
+        self.auth = unwrap_authentication(auth)
+        self.file = file
+        self.api_origin = api_origin or c789_api_origin()
+        self._lock = threading.Lock()
+
+    @classmethod
+    def load(cls, file: str = DEFAULT_SESSION_FILE) -> "Club789Session":
+        with open(file, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        return cls(data, file=file)
 
     @property
     def token(self) -> str:
-        env_tok = os.environ.get(self.env_token_key, "").strip()
-        if env_tok:
-            return env_tok
-        return str((self.auth or {}).get("accessToken") or "")
+        return str(self.auth.get("accessToken") or "")
 
     @property
     def ws_token(self) -> str:
-        a = self.auth or {}
-        info = a.get("info") if isinstance(a.get("info"), dict) else {}
-        return str(a.get("wsToken") or info.get("wsToken") or self.token)
+        info = self.auth.get("info") if isinstance(self.auth.get("info"), dict) else {}
+        return str(self.auth.get("wsToken") or info.get("wsToken") or "")
 
     @property
     def username(self) -> str:
-        info = (self.auth or {}).get("info")
-        return str(info.get("username") or "") if isinstance(info, dict) else ""
+        info = self.auth.get("info") if isinstance(self.auth.get("info"), dict) else {}
+        return str(info.get("username") or "")
+
+    @property
+    def expires_at(self) -> int:
+        try:
+            return int(float(self.auth.get("expireIn") or 0))
+        except (TypeError, ValueError):
+            return 0
+
+    def save(self) -> None:
+        if not self.file:
+            return
+        os.makedirs(os.path.dirname(os.path.abspath(self.file)), exist_ok=True)
+        tmp = f"{self.file}.tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(self.auth, fh, ensure_ascii=False, indent=2)
+        os.replace(tmp, self.file)
+
+    def refresh(self, force: bool = False) -> Dict[str, Any]:
+        with self._lock:
+            if not force and self.expires_at > now_ms() + 60000:
+                return self.auth
+            try:
+                res = get_json(f"{self.api_origin}/id?command=loginAccessToken", token=self.token)
+                self.auth = unwrap_authentication(res)
+                self.save()
+                return self.auth
+            except Exception:
+                pass
+            info = self.auth.get("info") if isinstance(self.auth.get("info"), dict) else {}
+            rt = self.auth.get("refreshToken") or info.get("refreshToken")
+            if rt:
+                try:
+                    u = f"{self.api_origin}/id?command=refreshToken&refreshToken={urllib.parse.quote(str(rt), safe='')}"
+                    r = get_json(u, token=self.token)
+                    new_at = (r.get("data") or {}).get("accessToken") if isinstance(r.get("data"), dict) else None
+                    if int(r.get("status", -1)) == 0 and new_at:
+                        self.auth = unwrap_authentication(
+                            get_json(f"{self.api_origin}/id?command=loginAccessToken", token=str(new_at))
+                        )
+                        self.save()
+                        return self.auth
+                except Exception:
+                    pass
+            u, p = load_account()
+            if u and p:
+                fresh = http_login(u, p, file=self.file)
+                self.auth = fresh.auth
+                return self.auth
+            raise RuntimeError("789Club session expired and no account configured.")
 
     def login_options(self, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        a = self.auth or {}
-        out = {
-            "info": json.dumps(a.get("info") or {}, separators=(",", ":"), ensure_ascii=False),
-            "signature": str(a.get("signature") or ""),
-        }
+        info = self.auth.get("info")
+        info_str = info if isinstance(info, str) else json.dumps(info, separators=(",", ":"), ensure_ascii=False)
+        out = {"info": info_str, "signature": self.auth.get("signature", "")}
         if extra:
             out.update(extra)
         return out
 
-    def refresh(self, force: bool = False) -> bool:
-        with self._lock:
-            if not self.auth:
-                self._load()
-            if not self.auth and not self.token:
-                return False
-            exp = int((self.auth or {}).get("expireIn") or 0)
-            now_ms = int(time.time() * 1000)
-            if not force and exp > now_ms + 60_000:
-                return True
-            headers = {
-                "Accept": "application/json",
-                "Origin": self.origin,
-                "Referer": f"{self.origin}/",
-                "User-Agent": USER_AGENT,
-            }
-            if self.token:
-                headers["Authorization"] = self.token
-            try:
-                r = requests.get(f"{self.api_base}/id?command=loginAccessToken", headers=headers, timeout=20)
-                if r.ok:
-                    unwrapped = _unwrap_auth(r.json())
-                    if unwrapped:
-                        self.auth = unwrapped
-                        self._save()
-                        return True
-            except Exception:
-                pass
-            rt = (self.auth or {}).get("refreshToken") or (
-                ((self.auth or {}).get("info") or {}).get("refreshToken")
-                if isinstance((self.auth or {}).get("info"), dict)
-                else ""
-            )
-            if rt:
-                try:
-                    u = f"{self.api_base}/id?command=refreshToken&refreshToken={urllib.parse.quote(str(rt))}"
-                    r = requests.get(u, headers=headers, timeout=20)
-                    if r.ok:
-                        d = r.json()
-                        new_tok = ((d.get("data") or {}).get("accessToken") if isinstance(d, dict) else None)
-                        if new_tok:
-                            headers["Authorization"] = new_tok
-                            r2 = requests.get(f"{self.api_base}/id?command=loginAccessToken", headers=headers, timeout=20)
-                            if r2.ok:
-                                unwrapped = _unwrap_auth(r2.json())
-                                if unwrapped:
-                                    self.auth = unwrapped
-                                    self._save()
-                                    return True
-                except Exception:
-                    pass
-            return bool(self.token)
+
+def http_login(
+    username: str,
+    password: str,
+    *,
+    file: str = DEFAULT_SESSION_FILE,
+    brand: Optional[str] = None,
+    secret: Optional[str] = None,
+    platform_id: Optional[int] = None,
+    device_id: Optional[str] = None,
+) -> Club789Session:
+    if not username or not password:
+        raise RuntimeError("Thiếu tài khoản 789Club (account/789club.json hoặc C789_USERNAME/C789_PASSWORD).")
+    api_origin = c789_api_origin()
+    pid = int(platform_id if platform_id is not None else (os.environ.get("C789_PLATFORM_ID") or 4))
+    dev = device_id or os.environ.get("C789_DEVICE_ID") or _get_device_id(file)
+    ts = str(now_ms())
+    sec = secret or os.environ.get("C789_LOGIN_SECRET") or DEFAULT_LOGIN_SECRET
+    body = {
+        "command": "loginWebHash",
+        "username": username,
+        "password": password,
+        "platformId": pid,
+        "advId": "",
+        "deviceId": dev,
+        "hash": login_hash(username, password, dev, ts, platform_id=pid, secret=sec),
+        "brand": brand or os.environ.get("C789_BRAND") or "789.club",
+        "sessionId": "",
+        "timestamp": ts,
+    }
+    resp = get_json(f"{api_origin}/id", method="POST", body=body)
+    status = resp.get("status")
+    if isinstance(status, (int, float)) and status != 0:
+        msg = (resp.get("data") or {}).get("message") if isinstance(resp.get("data"), dict) else resp.get("message")
+        raise RuntimeError(msg or f"789Club login rejected (status={status})")
+    sess = Club789Session(unwrap_authentication(resp), file=file, api_origin=api_origin)
+    sess.save()
+    return sess
 
 
-C789_SESSION = BrandSession(
-    "789club",
-    DEFAULT_C789_API,
-    DEFAULT_C789_URL,
-    Path(os.environ.get("C789_SESSION_FILE", str(BASE_DIR / "789club_session.json"))),
-    "C789_ACCESS_TOKEN",
-)
-
-SUNHOT_SESSION = BrandSession(
-    "sunhot",
-    f"{DEFAULT_SUNHOT_API}/api",
-    DEFAULT_SUNHOT_URL,
-    Path(os.environ.get("SUNHOT_SESSION_FILE", str(BASE_DIR / "sunhot_session.json"))),
-    "SUNHOT_ACCESS_TOKEN",
-)
-
-
-# ===================== XỬ LÝ DICE / RESULT CHUNG =====================
-
-def _extract_dice_from_obj(obj: Any) -> Optional[Tuple[Optional[int], List[int], str]]:
-    if not isinstance(obj, dict):
-        return None
-    phien = obj.get("sid") or obj.get("phien") or obj.get("gn") or obj.get("session") or obj.get("sessionId") or obj.get("rId")
-    # Kiểm tra d1, d2, d3
-    d1, d2, d3 = obj.get("d1"), obj.get("d2"), obj.get("d3")
-    if d1 is not None and d2 is not None and d3 is not None:
+def load_or_login_session() -> Club789Session:
+    if DEFAULT_SESSION_FILE and os.path.exists(DEFAULT_SESSION_FILE):
         try:
-            dice = [int(d1), int(d2), int(d3)]
-            total = sum(dice)
-            return (int(phien) if phien is not None else None, dice, "Tài" if total >= 11 else "Xỉu")
-        except (TypeError, ValueError):
-            pass
-    # Kiểm tra mảng dices / dice / xuc_xac
-    arr = obj.get("dices") or obj.get("dice") or obj.get("xuc_xac") or obj.get("rs")
-    if isinstance(arr, list) and len(arr) == 3:
-        try:
-            dice = [int(x) for x in arr]
-            total = sum(dice)
-            return (int(phien) if phien is not None else None, dice, "Tài" if total >= 11 else "Xỉu")
-        except (TypeError, ValueError):
-            pass
-    # Kiểm tra dr / lhr dạng "2,3,1:6:X"
-    for k in ("dr", "lhr", "diceResult"):
-        val = obj.get(k)
-        if isinstance(val, str) and "," in val:
-            parts = [p.strip() for p in val.split(":", 1)[0].split(",") if p.strip()]
-            if len(parts) == 3:
-                try:
-                    dice = [int(x) for x in parts]
-                    total = sum(dice)
-                    return (int(phien) if phien is not None else None, dice, "Tài" if total >= 11 else "Xỉu")
-                except ValueError:
-                    pass
-    return None
-
-
-def _xor_encode(obj: Dict[str, Any], key_ab: str) -> bytes:
-    raw = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    k = key_ab.encode("utf-8")
-    out = bytearray(1 + len(raw))
-    out[0] = 4
-    for i, b in enumerate(raw):
-        out[i + 1] = b ^ k[i % len(k)]
-    return bytes(out)
-
-
-def _xor_decode(buf: bytes, key_ab: Optional[str], prefer_table: bool = False) -> Optional[Dict[str, Any]]:
-    if not buf or len(buf) < 3 or buf[0] != 4:
-        return None
-    payload = buf[1:]
-    modes = ("table", "global") if prefer_table else ("global", "table")
-    for mode in modes:
-        if mode == "global":
-            if not key_ab:
-                continue
-            k = key_ab.encode("utf-8")
-            dec = bytes(b ^ k[i % len(k)] for i, b in enumerate(payload))
-        else:
-            dec = bytes((b - 1) & 0xFF for b in payload)
-        try:
-            obj = json.loads(dec.decode("utf-8"))
-            if isinstance(obj, dict) and isinstance(obj.get("da"), dict) and obj["da"].get("ev"):
-                return obj
+            sess = Club789Session.load(DEFAULT_SESSION_FILE)
+            if sess.ws_token:
+                return sess
         except Exception:
-            continue
-    return None
-
-
-# ===================== COLLECTORS =====================
-
-async def _run_c5_live(game: Dict[str, Any]) -> None:
-    import websockets  # type: ignore
-
-    key = game["key"]
-    url = game.get("providerUrl")
-    if not url:
-        return
-    origin = DEFAULT_C789_URL if key.startswith("789-") else DEFAULT_SUNHOT_URL
-    while not _stop_event.is_set():
+            pass
+    if isinstance(EMBEDDED_SESSION_DATA, dict) and EMBEDDED_SESSION_DATA.get("accessToken"):
         try:
-            _set_status(key, "connecting")
-            async with websockets.connect(
-                url,
-                extra_headers={"Origin": origin, "User-Agent": USER_AGENT},
-                max_size=10 * 1024 * 1024,
-                open_timeout=20,
-            ) as ws:
-                _set_status(key, "connected")
-                today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-                for req in game.get("openRequests") or []:
-                    payload = {k: (today if v == "TODAY" else v) for k, v in req.items()}
-                    await ws.send(json.dumps(payload, separators=(",", ":")))
-                async for msg in ws:
-                    if _stop_event.is_set():
-                        break
-                    try:
-                        data = json.loads(msg) if isinstance(msg, str) else None
-                    except Exception:
-                        continue
-                    if not isinstance(data, dict):
-                        continue
-                    extracted = _extract_dice_from_obj(data) or _extract_dice_from_obj(data.get("data"))
-                    if extracted and extracted[0] is not None:
-                        _record_row(key, extracted[0], extracted[1], sum(extracted[1]), extracted[2])
-                    elif isinstance(data.get("result"), dict):
-                        r = data["result"]
-                        phien = data.get("roundId") or data.get("session") or r.get("roundId") or r.get("session")
-                        res_str = str(r.get("outcome") or r.get("winner") or r.get("value") or "")
-                        if phien and res_str:
-                            _record_row(key, phien, ket_qua=res_str)
-        except Exception as exc:
-            _set_status(key, "error", str(exc)[:180])
-        await asyncio.sleep(10)
+            sess = Club789Session(dict(EMBEDDED_SESSION_DATA), file="")
+            if sess.ws_token:
+                return sess
+        except Exception:
+            pass
+    u, p = load_account()
+    return http_login(u, p, file=DEFAULT_SESSION_FILE)
 
 
-async def _run_sicbo_game(game: Dict[str, Any], session: BrandSession, api_url: str, ws_url: str, origin: str) -> None:
-    import websockets  # type: ignore
+# ===================== STORE =====================
 
-    key = game["key"]
-    service_id = str(game.get("serviceId") or "3986")
-    while not _stop_event.is_set():
-        try:
-            if not session.refresh():
-                _set_status(key, "waiting_session", f"Cần file {session.session_file.name} hoặc env {session.env_token_key}")
-                await asyncio.sleep(30)
-                continue
-            token = session.token
-            ssid = os.urandom(16).hex()
-            device = json.dumps({
-                "os": "Windows", "osVersion": "", "platform": "DESKTOP_BROWSER",
-                "browser": "chrome", "browserVersion": "158.0.0.0", "language": "en", "ssid": ssid,
-            }, separators=(",", ":"))
-            _set_status(key, "connecting")
-            login_endpoint = f"{api_url.rstrip('/')}/v2/auth/token/login" if not api_url.rstrip("/").endswith("/api") else f"{api_url.rstrip('/')}/auth/token/login"
-            resp = await asyncio.to_thread(
-                requests.post,
-                login_endpoint,
-                data={"token": token, "device": device},
-                headers={"Accept": "application/json", "Referer": f"{origin}/", "Origin": origin, "User-Agent": USER_AGENT},
-                timeout=20,
-            )
-            inner = (resp.json().get("data") if resp.ok else None) or {}
-            user_id = inner.get("userId")
-            prov_token = inner.get("token") or token
-            if not user_id:
-                raise RuntimeError(f"Provider login rejected (HTTP {resp.status_code})")
-            t_param = re.sub(r"[^A-Za-z0-9]", "", base64.b64encode(os.urandom(4)).decode("ascii"))[:7] or "a1b2c3d"
-            q = urllib.parse.urlencode({
-                "token": prov_token, "sv": "v5", "env": "portal", "games": "all",
-                "ssid": ssid, "EIO": "3", "transport": "websocket", "t": t_param,
-            })
-            ws_target = f"{ws_url}{'&' if '?' in ws_url else '?'}{q}"
-            async with websockets.connect(
-                ws_target,
-                extra_headers={"Origin": origin, "User-Agent": USER_AGENT},
-                max_size=20 * 1024 * 1024,
-                open_timeout=20,
-            ) as ws:
-                _set_status(key, "authenticating")
-                key_ab: Optional[str] = None
-                q52 = 1
-                joined = False
-                startup_sent = False
-                last_ns = ""
-                table_id: Optional[str] = None
-                current_gn: Optional[int] = None
-                current_md5 = ""
+class Club789Store:
+    def __init__(self, max_history: int = 100) -> None:
+        self.max_history = max_history
+        self._lock = threading.RLock()
+        self._history: Dict[str, List[Dict[str, Any]]] = {
+            k: list(v)[:max_history] for k, v in EMBEDDED_INITIAL_HISTORY.items()
+        }
+        self._status: Dict[str, Dict[str, Any]] = {}
+        if storage is not None:
+            for k, v in self._history.items():
+                storage.save(k, v)
 
-                async def send_q52() -> None:
-                    nonlocal q52
-                    await ws.send(f'451-{q52}["q52",{"p":1,"n":0}]')
-                    q52 += 1
+    def load_key(self, key: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            if key in self._history:
+                return list(self._history[key])
+        if storage is not None:
+            data = storage.load(key, default=[])
+            if isinstance(data, list):
+                with self._lock:
+                    self._history[key] = data[: self.max_history]
+                return list(data[: self.max_history])
+        return []
 
-                async def send_env(ev: str, payload: Dict[str, Any]) -> None:
-                    if not key_ab:
-                        return
-                    await ws.send(_xor_encode({"id": os.urandom(16).hex(), "da": {"ev": ev, "da": payload, "v": 1}}, key_ab))
+    def push_entry(self, key: str, entry: Dict[str, Any]) -> bool:
+        phien = str(entry.get("phien") or "")
+        if not phien:
+            return False
+        with self._lock:
+            rows = self._history.get(key)
+            if rows is None:
+                rows = storage.load(key, default=[]) if storage is not None else []
+            if rows and str(rows[0].get("phien") or "") == phien:
+                return False
+            rows = [r for r in rows if str(r.get("phien") or "") != phien]
+            rows.insert(0, entry)
+            if len(rows) > self.max_history:
+                rows = rows[: self.max_history]
+            self._history[key] = rows
+        if storage is not None:
+            storage.save(key, rows)
+        return True
 
-                async def heartbeat() -> None:
-                    while not _stop_event.is_set():
-                        await asyncio.sleep(10)
-                        await ws.send("2")
+    def set_status(self, key: str, status: str, error: Optional[str] = None) -> None:
+        with self._lock:
+            self._status[key] = {
+                "status": status,
+                "error": redact(error) if error else None,
+                "updatedAt": iso_now(),
+            }
 
-                hb = asyncio.create_task(heartbeat())
-                try:
-                    async for msg in ws:
-                        if _stop_event.is_set():
-                            break
-                        if isinstance(msg, bytes):
-                            prefer_tbl = bool(re.match(rf"^/p-{re.escape(service_id)}", last_ns))
-                            decoded = _xor_decode(msg, key_ab, prefer_table=prefer_tbl)
-                            if not decoded:
-                                continue
-                            ev = decoded["da"].get("ev")
-                            pl = decoded["da"].get("da")
-                            if not isinstance(pl, dict):
-                                continue
-                            if ev in ("nlr", "tsu", "client-join-game-no-lobby-result", "table-state-updated"):
-                                ui = pl.get("userInfo") if isinstance(pl.get("userInfo"), dict) else {}
-                                tid = ui.get("tableId") or next((k for k in pl.keys() if re.match(r"^\d{6,}$", str(k))), table_id)
-                                if tid:
-                                    table_id = str(tid)
-                                tbl = pl.get(table_id or "") or pl.get(str(user_id)) or next(
-                                    (v for v in pl.values() if isinstance(v, dict) and ("gn" in v or "cs" in v)), pl
-                                )
-                                if isinstance(tbl, dict):
-                                    if tbl.get("gn"):
-                                        current_gn = int(tbl["gn"])
-                                    if tbl.get("md5"):
-                                        current_md5 = str(tbl["md5"])
-                                    st = str(tbl.get("cs") or "").split(":")[0]
-                                    if st in ("3", "4") and tbl.get("lhr"):
-                                        ex = _extract_dice_from_obj({"lhr": tbl.get("lhr"), "gn": current_gn})
-                                        if ex and ex[0] is not None:
-                                            _record_row(key, ex[0], ex[1], sum(ex[1]), ex[2], current_md5)
-                                    if ev in ("nlr", "client-join-game-no-lobby-result") and not joined and table_id:
-                                        joined = True
-                                        await send_q52()
-                                        await ws.send(f"40/p-{table_id}?token={prov_token}&sv=v5,")
-                                        await ws.send(f"40/p-{service_id}-notify?token={prov_token}&sv=v5,")
-                                        _set_status(key, "connected")
-                            if ev in ("pse", "table-state-updated") and pl.get("dr"):
-                                ex = _extract_dice_from_obj({"dr": pl.get("dr"), "gn": current_gn})
-                                if ex and ex[0] is not None:
-                                    _record_row(key, ex[0], ex[1], sum(ex[1]), ex[2], current_md5)
-                            continue
-                        text = str(msg)
-                        if text == "2":
-                            await ws.send("3")
-                        elif text.startswith("0"):
-                            try:
-                                hs = json.loads(text[1:])
-                                if hs.get("sid"):
-                                    key_ab = str(hs["sid"])[9:13]
-                            except Exception:
-                                pass
-                        elif text.startswith("45"):
-                            m = re.match(r"^45\d+-(?:\d+-)?(/p-[^,]+)", text)
-                            last_ns = m.group(1) if m else ""
-                        elif text.startswith("42["):
-                            try:
-                                arr = json.loads(text[2:])
-                            except Exception:
-                                continue
-                            if isinstance(arr, list) and len(arr) >= 2 and arr[0] == "socket-info" and isinstance(arr[1], dict) and arr[1].get("sId"):
-                                key_ab = str(arr[1]["sId"])[9:13]
-                                if not startup_sent:
-                                    startup_sent = True
-                                    await send_q52()
-                                    await asyncio.sleep(0.1)
-                                    await send_env("client-state-request", {
-                                        "serviceId": "wallet-service-id", "objectId": user_id,
-                                        "stateType": "wallet-type", "token": prov_token, "commandId": os.urandom(16).hex(),
-                                    })
-                                    await asyncio.sleep(0.6)
-                                    await send_q52()
-                                    await send_env("client-join-game-request", {
-                                        "serviceId": service_id, "token": prov_token, "env": 0, "lang": "vi",
-                                        "commandId": os.urandom(16).hex(),
-                                    })
-                finally:
-                    hb.cancel()
-        except Exception as exc:
-            _set_status(key, "error", str(exc)[:180])
-        await asyncio.sleep(10)
+    def all_status(self) -> Dict[str, Any]:
+        with self._lock:
+            return dict(self._status)
 
 
-async def _run_standard_ws_game(game: Dict[str, Any], session: BrandSession, origin: str) -> None:
-    import websockets  # type: ignore
+# ===================== WEBSOCKET CLIENT =====================
 
-    key = game["key"]
-    base_url = game.get("url")
-    if not base_url:
-        return
-    while not _stop_event.is_set():
-        try:
-            if not session.refresh():
-                _set_status(key, "waiting_session", f"Cần file {session.session_file.name} hoặc env {session.env_token_key}")
-                await asyncio.sleep(30)
-                continue
-            target = base_url
-            if game.get("tokenQuery") and session.ws_token:
-                target = f"{base_url}{'&' if '?' in base_url else '?'}token={urllib.parse.quote(session.ws_token)}"
-            _set_status(key, "connecting")
-            async with websockets.connect(
-                target,
-                extra_headers={"Origin": origin, "User-Agent": USER_AGENT},
-                max_size=10 * 1024 * 1024,
-                open_timeout=20,
-            ) as ws:
-                uname = "" if game.get("loginUsername") == "empty" else session.username
-                login_frame = [1, game.get("zone", "MiniGame"), uname, "", session.login_options(game.get("loginExtra"))]
-                await ws.send(json.dumps(login_frame, separators=(",", ":")))
+class Club789GameSocket:
+    def __init__(self, game: Dict[str, Any], session: Club789Session, store: Club789Store) -> None:
+        self.game = game
+        self.session = session
+        self.store = store
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+
+    def _parse_and_store(self, msg: Dict[str, Any]) -> None:
+        key = self.game["key"]
+        cmd = msg.get("cmd")
+        if cmd in (2100, 2105, 2107, 2110, 2111, 2116, 2106, 1950, 1956, 907):
+            # History array (`htr`)
+            htr = msg.get("htr")
+            if isinstance(htr, list):
+                for item in htr:
+                    if isinstance(item, dict) and item.get("sid") is not None and item.get("d1") is not None:
+                        d1, d2, d3 = int(item["d1"]), int(item["d2"]), int(item["d3"])
+                        tong = d1 + d2 + d3
+                        self.store.push_entry(key, {
+                            "phien": str(item["sid"]),
+                            "thoi_gian": iso_now(),
+                            "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
+                            "tong": tong,
+                            "ket_qua": "Tài" if tong >= 11 else "Xỉu",
+                            "id": key,
+                        })
+            # Single result
+            sid = msg.get("sid") or msg.get("sessionId")
+            if sid is not None and msg.get("d1") is not None and msg.get("d2") is not None and msg.get("d3") is not None:
+                d1, d2, d3 = int(msg["d1"]), int(msg["d2"]), int(msg["d3"])
+                tong = d1 + d2 + d3
+                self.store.push_entry(key, {
+                    "phien": str(sid),
+                    "thoi_gian": iso_now(),
+                    "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
+                    "tong": tong,
+                    "ket_qua": "Tài" if tong >= 11 else "Xỉu",
+                    "id": key,
+                })
+            elif sid is not None and isinstance(msg.get("resultRaw"), str):
+                digits = re.sub(r"\D", "", msg["resultRaw"])
+                if len(digits) >= 3:
+                    d1, d2, d3 = int(digits[0]), int(digits[1]), int(digits[2])
+                    tong = d1 + d2 + d3
+                    self.store.push_entry(key, {
+                        "phien": str(sid),
+                        "thoi_gian": iso_now(),
+                        "xuc_xac_1": d1, "xuc_xac_2": d2, "xuc_xac_3": d3,
+                        "tong": tong,
+                        "ket_qua": "Tài" if tong >= 11 else "Xỉu",
+                        "id": key,
+                    })
+
+    def _run(self) -> None:
+        key = self.game["key"]
+        attempt = 0
+        while not self._stop.is_set():
+            self.store.set_status(key, "connecting")
+            ws: Optional[NativeWebSocket] = None
+            try:
+                self.session.refresh()
+                base_url = self.game["url"]
+                if self.game.get("tokenQuery"):
+                    sep = "&" if "?" in base_url else "?"
+                    full_url = f"{base_url}{sep}token={urllib.parse.quote(self.session.ws_token, safe='')}"
+                else:
+                    full_url = base_url
+                headers = {
+                    "Origin": c789_origin(),
+                    "Referer": f"{c789_origin()}/",
+                    "User-Agent": BROWSER_USER_AGENT,
+                }
+                ws = NativeWebSocket(full_url, headers=headers, handshake_timeout_s=20.0)
+                ws.connect()
+                extra = {} if self.game["gameId"] == 100 else {"pid": 4, "subi": True}
+                ws.send_now(json.dumps([1, self.game["zone"], "", "", self.session.login_options(extra)]))
+                ping_id = 1
+                last_ping = time.monotonic()
                 logged_in = False
-                ping_idx = 0
-
-                async def pinger() -> None:
-                    nonlocal ping_idx
-                    while not _stop_event.is_set():
-                        await asyncio.sleep(5)
-                        if logged_in:
-                            ping_idx += 1
-                            await ws.send(json.dumps([7, game.get("pingZone") or game.get("zone", "MiniGame"), ping_idx, 0]))
-
-                pt = asyncio.create_task(pinger())
-                try:
-                    async for msg in ws:
-                        if _stop_event.is_set():
-                            break
-                        try:
-                            frame = json.loads(msg) if isinstance(msg, str) else None
-                        except Exception:
+                while not self._stop.is_set() and not ws.closed:
+                    if logged_in and time.monotonic() - last_ping >= 10.0:
+                        ping_id += 1
+                        ws.send_now(json.dumps([7, self.game.get("pingZone") or self.game["zone"], ping_id, 0]))
+                        last_ping = time.monotonic()
+                    for raw_data, is_bin in ws.poll_messages(wait_s=0.1):
+                        pkt = decode_msgpack(raw_data) if is_bin else json.loads(raw_data.decode("utf-8"))
+                        if not isinstance(pkt, list) or not pkt:
                             continue
-                        if not isinstance(frame, list) or len(frame) < 2:
-                            continue
-                        if frame[0] == 1:
-                            if frame[1] is True:
+                        if pkt[0] == 1:
+                            if len(pkt) > 1 and pkt[1] is True:
                                 logged_in = True
-                                _set_status(key, "connected")
-                                for sub in game.get("subscriptions") or []:
-                                    await ws.send(json.dumps([6, game.get("zone", "MiniGame"), game.get("plugin", ""), sub]))
+                                attempt = 0
+                                self.store.set_status(key, "authenticated")
+                                for sub in self.game.get("subscriptions", []):
+                                    ws.send_now(json.dumps([6, self.game["zone"], self.game["plugin"], sub]))
                             else:
-                                _set_status(key, "auth_retry", "Token bị từ chối, thử refresh lại")
-                                session.refresh(force=True)
-                                break
-                        elif frame[0] in (5, 6) and isinstance(frame[1], dict):
-                            ex = _extract_dice_from_obj(frame[1])
-                            if ex and ex[0] is not None:
-                                _record_row(key, ex[0], ex[1], sum(ex[1]), ex[2])
-                finally:
-                    pt.cancel()
-        except Exception as exc:
-            _set_status(key, "error", str(exc)[:180])
-        await asyncio.sleep(10)
+                                self.session.refresh(force=True)
+                                raise RuntimeError(f"789Club login rejected for {key}")
+                        elif pkt[0] == 5 and len(pkt) > 1 and isinstance(pkt[1], dict):
+                            if pkt[1].get("cmd") != 100:
+                                self._parse_and_store(pkt[1])
+            except Exception as exc:
+                self.store.set_status(key, "error", str(exc))
+            finally:
+                if ws is not None:
+                    ws.force_close()
+            if self._stop.is_set():
+                break
+            delay = min(30.0, 2.0 ** min(attempt, 5))
+            attempt += 1
+            self._stop.wait(delay)
+
+    def start(self) -> None:
+        if self._thread and self._thread.is_alive():
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name=f"Club789-{self.game['slug']}", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
 
 
-def _worker_loop() -> None:
-    async def run_all() -> None:
-        tasks = []
-        for g in C789_GAMES:
-            ad = g.get("adapter")
-            if ad == "c5live":
-                tasks.append(asyncio.create_task(_run_c5_live(g)))
-            elif ad == "sicbo":
-                tasks.append(asyncio.create_task(_run_sicbo_game(
-                    g, C789_SESSION, g.get("providerApi") or DEFAULT_C789_SICBO_API,
-                    g.get("providerSocket") or DEFAULT_C789_SICBO_WS, DEFAULT_C789_URL,
-                )))
-            elif ad == "ws":
-                tasks.append(asyncio.create_task(_run_standard_ws_game(g, C789_SESSION, DEFAULT_C789_URL)))
-        for g in SUNHOT_GAMES:
-            ad = g.get("adapter")
-            if ad == "c5live":
-                tasks.append(asyncio.create_task(_run_c5_live(g)))
-            elif ad == "sicbo":
-                tasks.append(asyncio.create_task(_run_sicbo_game(
-                    g, SUNHOT_SESSION, DEFAULT_SUNHOT_SICBO_API,
-                    DEFAULT_SUNHOT_SICBO_WS, DEFAULT_SUNHOT_URL,
-                )))
-            elif ad == "ws":
-                tasks.append(asyncio.create_task(_run_standard_ws_game(g, SUNHOT_SESSION, DEFAULT_SUNHOT_URL)))
-        if tasks:
-            await asyncio.gather(*tasks, return_exceptions=True)
+# ===================== RUNTIME & BLUEPRINT =====================
 
-    try:
-        asyncio.run(run_all())
-    except Exception as exc:
-        logger.error("[789club/sunhot] Worker lỗi: %s", exc)
+GAME_ALIASES = {
+    "tx": "789club-tx",
+    "taixiu": "789club-tx",
+    "tai-xiu": "789club-tx",
+    "taixiulive": "789club-taixiu-live",
+    "tai-xiu-live": "789club-taixiu-live",
+    "xocdialive": "789club-xocdia-live",
+    "xoc-dia-live": "789club-xocdia-live",
+}
+
+_STORE = Club789Store()
+_WORKERS: List[Club789GameSocket] = []
+_STARTED = False
+_INIT_LOCK = threading.Lock()
 
 
 def start_background() -> None:
-    global _started
-    if _started:
+    global _STARTED
+    with _INIT_LOCK:
+        if _STARTED:
+            return
+        _STARTED = True
+    try:
+        sess = load_or_login_session()
+    except Exception as exc:
+        logger.warning("[789Club] Không thể khởi tạo session: %s", redact(exc))
+        _STORE.set_status("789club", "error", str(exc))
         return
-    _started = True
-    _stop_event.clear()
-    t = threading.Thread(target=_worker_loop, name="C789SunHotWorker", daemon=True)
-    t.start()
-    logger.info("✅ Đã khởi động worker 789club (%d bàn) + sunhot (%d bàn)", len(C789_GAMES), len(SUNHOT_GAMES))
+    for g in GAMES_789:
+        worker = Club789GameSocket(g, sess, _STORE)
+        worker.start()
+        _WORKERS.append(worker)
+    logger.info("[789Club] Đã khởi động %d bàn game", len(_WORKERS))
 
 
-def get_status(brand: Optional[str] = None) -> Dict[str, Any]:
-    with _status_lock:
-        if brand == "789club":
-            items = {k: v for k, v in _status_map.items() if k.startswith("789-")}
-        elif brand == "sunhot":
-            items = {k: v for k, v in _status_map.items() if k.startswith("sunhot-")}
-        else:
-            items = dict(_status_map)
-    return {"count": len(items), "games": items}
+def _build_blueprint():
+    try:
+        from flask import Blueprint, jsonify, request
+    except ImportError:
+        return None
+
+    club_bp = Blueprint("club789", __name__)
+
+    def _lim() -> int:
+        val = request.args.get("limit", 20, type=int)
+        return max(1, min(val or 20, 200))
+
+    @club_bp.route("/api/789club/games", methods=["GET"])
+    def list_games():
+        return jsonify({
+            "games": [{"key": g["key"], "name": g["name"], "ep": f"/api/789club/{g['slug']}"} for g in GAMES_789]
+        })
+
+    @club_bp.route("/api/789club/status", methods=["GET"])
+    def status():
+        return jsonify({"service": "789Club", "origin": c789_origin(), "apiOrigin": c789_api_origin(), "workers": _STORE.all_status()})
+
+    @club_bp.route("/api/789club/<slug>", methods=["GET"])
+    def by_slug(slug: str):
+        key = GAME_ALIASES.get(slug.lower(), f"789club-{slug.lower()}")
+        hist = _STORE.load_key(key)[: _lim()]
+        return jsonify({"game": key, "total": len(hist), "history": hist})
+
+    return club_bp
 
 
-# ===================== FLASK ROUTES =====================
-
-def _resolve_table_key(brand_prefix: str, table: str) -> str:
-    t = table.lower().strip().replace("_", "-")
-    aliases = {
-        "tx": f"{brand_prefix}-tai-xiu",
-        "taixiu": f"{brand_prefix}-tai-xiu",
-        "tai-xiu": f"{brand_prefix}-tai-xiu",
-        "taixiulive": f"{brand_prefix}-tai-xiu-live",
-        "sicbo": f"{brand_prefix}-sicbo-md5" if brand_prefix == "789" else f"{brand_prefix}-sicbo-tai-phu",
-        "sicbomd5": f"{brand_prefix}-sicbo-md5",
-        "sicbotaiphu": f"{brand_prefix}-sicbo-tai-phu",
-        "sicbo-tai-phu": f"{brand_prefix}-sicbo-tai-phu",
-        "sicbolive": f"{brand_prefix}-c5-sicbo-live",
-        "c5-sicbo": f"{brand_prefix}-c5-sicbo-live",
-        "txjackpot": f"{brand_prefix}-c5-tai-xiu-jackpot",
-        "baucua": f"{brand_prefix}-bau-cua",
-        "xocdia": f"{brand_prefix}-xoc-dia-live",
-        "xocdialive": f"{brand_prefix}-xoc-dia-live",
-        "rongho": f"{brand_prefix}-c5-rong-ho-live",
-        "baccarat": f"{brand_prefix}-c5-baccarat-live",
-        "roulette": f"{brand_prefix}-c5-roulette-live",
-    }
-    return aliases.get(t, t if t.startswith(f"{brand_prefix}-") else f"{brand_prefix}-{t}")
+bp = _build_blueprint()
 
 
-@bp.route("/api/789club/status", methods=["GET"])
-@bp.route("/api/789/status", methods=["GET"])
-def api_789_status():
-    return jsonify(get_status("789club"))
-
-
-@bp.route("/api/sunhot/status", methods=["GET"])
-def api_sunhot_status():
-    return jsonify(get_status("sunhot"))
-
-
-@bp.route("/api/789club/<table>", methods=["GET"])
-@bp.route("/api/789/<table>", methods=["GET"])
-def api_789_table(table: str):
-    limit = int(request.args.get("limit", 10))
-    key = _resolve_table_key("789", table)
-    return jsonify(algo.format_simple_history(storage.load(key), limit=limit))
-
-
-@bp.route("/api/sunhot/<table>", methods=["GET"])
-def api_sunhot_table(table: str):
-    limit = int(request.args.get("limit", 10))
-    key = _resolve_table_key("sunhot", table)
-    return jsonify(algo.format_simple_history(storage.load(key), limit=limit))
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    start_background()
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        for w in _WORKERS:
+            w.stop()

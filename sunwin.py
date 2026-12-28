@@ -51,9 +51,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 # ===================== CONSTANTS =====================
 
-# Đã bỏ link worker proxy cũ; triển khai file proxy-sunwin.js đính kèm và set env SUNWIN_API_URL / SUNWIN_WS_URL nếu cần.
-DEFAULT_PROXY_API_URL = ""
-DEFAULT_PROXY_WS_JSON = ""
+DEFAULT_PROXY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "proxy.js")
+DEFAULT_PROXY_BASE_URL = os.environ.get("SUNWIN_PROXY_URL", "").strip().rstrip("/")
+DEFAULT_PROXY_API_URL = f"{DEFAULT_PROXY_BASE_URL}/id" if DEFAULT_PROXY_BASE_URL else ""
+DEFAULT_PROXY_WS_JSON = (
+    f"{DEFAULT_PROXY_BASE_URL.replace('https://', 'wss://').replace('http://', 'ws://')}/websocket"
+    if DEFAULT_PROXY_BASE_URL
+    else ""
+)
 
 DEFAULT_API_URL = "https://api.azhkthg1.net/id"
 DEFAULT_MINI_WS_JSON = "wss://websocket.azhkthg1.net/websocket"
@@ -65,23 +70,6 @@ DEFAULT_GAME_CONFIG_VERSION_WEB = 20
 
 DEFAULT_ORIGIN = "https://web.sunwin.accountants/"
 DEFAULT_REFERER = "https://web.sunwin.accountants/"
-_dynamic_origin: str = DEFAULT_ORIGIN
-_dynamic_referer: str = DEFAULT_REFERER
-
-
-def _normalize_web_domain(raw: Optional[str]) -> Tuple[str, str]:
-    val = str(raw or "").strip()
-    if not val:
-        return DEFAULT_ORIGIN, DEFAULT_REFERER
-    if not val.startswith(("http://", "https://")):
-        val = "https://" + val
-    val = val.rstrip("/") + "/"
-    return val, val
-
-
-def get_dynamic_origin_headers() -> Tuple[str, str]:
-    with _discovery_lock:
-        return _dynamic_origin, _dynamic_referer
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -236,10 +224,11 @@ class SunWinConfig:
     hw: str = field(default_factory=lambda: os.environ.get("SUNWIN_HW", ""))
     hsk: str = field(default_factory=lambda: os.environ.get("SUNWIN_HSK", ""))
 
-    # Default Cloudflare Worker proxy endpoints (matching config.js).
-    # Set api_url="" and mini_ws_json_url="" (or use --direct) to use ACS / direct SunWin endpoints.
-    api_url: str = field(default_factory=lambda: os.environ.get("SUNWIN_API_URL", DEFAULT_PROXY_API_URL))
-    mini_ws_json_url: str = field(default_factory=lambda: os.environ.get("SUNWIN_WS_URL", DEFAULT_PROXY_WS_JSON))
+    # Proxy endpoints come from proxy.js (set SUNWIN_PROXY_URL or --api-url/--ws-url).
+    # When empty, connects directly via ACS / SunWin endpoints (no hardcoded external worker).
+    proxy_file: str = field(default_factory=lambda: os.environ.get("SUNWIN_PROXY_FILE", DEFAULT_PROXY_FILE))
+    api_url: str = field(default_factory=lambda: os.environ.get("SUNWIN_API_URL", DEFAULT_PROXY_API_URL or DEFAULT_API_URL))
+    mini_ws_json_url: str = field(default_factory=lambda: os.environ.get("SUNWIN_WS_URL", DEFAULT_PROXY_WS_JSON or DEFAULT_MINI_WS_JSON))
     mini_ws_binary_url: str = field(default_factory=lambda: os.environ.get("SUNWIN_WS_BIN_URL", ""))
     ws_url_override: str = ""
     proxy_key: str = field(default_factory=lambda: os.environ.get("SUNWIN_PROXY_KEY", ""))
@@ -1329,18 +1318,24 @@ def fetch_bootstrap_config(
     getter = get_json or (lambda u, **kw: fetch_json(u, timeout_ms=timeout_ms, verify_ssl=verify_ssl))
     ts_ms = str(now_ms())
     errors: List[str] = []
+    global DEFAULT_ORIGIN, DEFAULT_REFERER
     for base_url in CONFIG_BOOTSTRAP_URLS:
         try:
             data = getter(f"{base_url}?_={ts_ms}")
             if isinstance(data, dict) and isinstance(data.get("rs_domain"), str) and data["rs_domain"]:
                 host_domain = data.get("host_domain")
                 web_domains = data.get("web_domains") if isinstance(data.get("web_domains"), dict) else {}
-                sun_domain_raw = web_domains.get("sun.win") or data.get("web_domain") or DEFAULT_ORIGIN
-                dyn_origin, dyn_referer = _normalize_web_domain(sun_domain_raw)
-                global _dynamic_origin, _dynamic_referer
-                with _discovery_lock:
-                    _dynamic_origin = dyn_origin
-                    _dynamic_referer = dyn_referer
+                sunwin_web = (
+                    web_domains.get("sun.win")
+                    or data.get("lp_domain")
+                    or DEFAULT_ORIGIN
+                )
+                if isinstance(sunwin_web, str) and sunwin_web.strip():
+                    norm_origin = sunwin_web.strip().rstrip("/") + "/"
+                    DEFAULT_ORIGIN = norm_origin
+                    DEFAULT_REFERER = norm_origin
+                else:
+                    norm_origin = DEFAULT_ORIGIN
                 return {
                     "rs_domain": data["rs_domain"].rstrip("/") + "/",
                     "host_domain": (
@@ -1350,9 +1345,8 @@ def fetch_bootstrap_config(
                     ),
                     "app_name": str(data.get("appName") or DEFAULT_APP_NAME),
                     "brand": str(data.get("brand") or "sun.win"),
-                    "origin": dyn_origin,
-                    "referer": dyn_referer,
-                    "web_domain": dyn_origin,
+                    "sunwin_origin": norm_origin,
+                    "sunwin_referer": norm_origin,
                 }
             errors.append(f"Thiếu rs_domain trong {base_url}")
         except Exception as exc:
@@ -1561,15 +1555,12 @@ def resolve_discovery(
 
     platform_id = int(config.platform_id)
     if config.hsk:
-        dyn_origin, dyn_referer = get_dynamic_origin_headers()
         return {
             "hsk": config.hsk,
             "platformId": platform_id,
             "apiUrl": config.api_url or DEFAULT_API_URL,
             "miniWsJsonUrl": config.mini_ws_json_url or DEFAULT_MINI_WS_JSON,
             "miniWsBinaryUrl": config.mini_ws_binary_url or DEFAULT_MINI_WS_BIN,
-            "origin": dyn_origin,
-            "referer": dyn_referer,
         }
 
     current_ms = now_ms()
@@ -1627,17 +1618,14 @@ def resolve_discovery(
             # Fallback to default SunWin endpoints when ACS transiently fails
             pass
 
-    dyn_origin, dyn_referer = (
-        (bootstrap.get("origin"), bootstrap.get("referer"))
-        if isinstance(bootstrap, dict) and bootstrap.get("origin")
-        else get_dynamic_origin_headers()
-    )
+    sunwin_origin = (bootstrap or {}).get("sunwin_origin") or DEFAULT_ORIGIN
+    sunwin_referer = (bootstrap or {}).get("sunwin_referer") or DEFAULT_REFERER
     discovery = {
         "hsk": hsk,
         "platformId": platform_id,
+        "origin": sunwin_origin,
+        "referer": sunwin_referer,
         **endpoints,
-        "origin": dyn_origin,
-        "referer": dyn_referer,
         "expiresAt": now_ms() + DISCOVERY_CACHE_TTL_MS,
     }
     if not config.hw and not config.skip_discovery_cache:
@@ -1696,14 +1684,14 @@ def perform_http_login(
         is_browser=True,
     )
 
-    dyn_origin = str(disc.get("origin") or get_dynamic_origin_headers()[0])
-    dyn_referer = str(disc.get("referer") or get_dynamic_origin_headers()[1])
+    active_origin = disc.get("origin") or DEFAULT_ORIGIN
+    active_referer = disc.get("referer") or DEFAULT_REFERER
     login_headers: Dict[str, str] = {
         "Accept": "*/*",
         "Accept-Language": "en-US,en;q=0.5",
         "Content-Type": "application/json; charset=UTF-8",
-        "Origin": dyn_origin,
-        "Referer": dyn_referer,
+        "Origin": active_origin,
+        "Referer": active_referer,
         "User-Agent": DEFAULT_USER_AGENT,
     }
     if config.proxy_key:
@@ -1743,6 +1731,8 @@ def perform_http_login(
     result["apiUrl"] = disc["apiUrl"]
     result["miniWsJsonUrl"] = disc["miniWsJsonUrl"]
     result["miniWsBinaryUrl"] = disc["miniWsBinaryUrl"]
+    result["origin"] = active_origin
+    result["referer"] = active_referer
     return result
 
 
@@ -2498,10 +2488,9 @@ class SunWinClient:
 
         sep = "&" if "?" in base_ws else "?"
         full_url = f"{base_ws}{sep}token={urllib.parse.quote(str(session['wsToken']), safe='')}"
-        dyn_origin, _ = get_dynamic_origin_headers()
         headers = {
             "User-Agent": DEFAULT_USER_AGENT,
-            "Origin": str(session.get("origin") or dyn_origin),
+            "Origin": DEFAULT_ORIGIN,
         }
         if self.config.proxy_key:
             headers["x-proxy-key"] = str(self.config.proxy_key)
@@ -3317,384 +3306,100 @@ def main(argv: Optional[List[str]] = None) -> int:
     return 0
 
 
+
+
+# ===================== FLASK BLUEPRINT INTEGRATION (CHỈ BÀN TX) =====================
+
+_SHARED_CLIENT: Optional[SunWinClient] = None
+_SHARED_LOCK = threading.Lock()
+
+
+def get_shared_client() -> SunWinClient:
+    """Return singleton SunWinClient configured for app.py (only TX table)."""
+    global _SHARED_CLIENT
+    with _SHARED_LOCK:
+        if _SHARED_CLIENT is None:
+            cfg = SunWinConfig()
+            cfg.persist_session = False
+            cfg.persist_history = False
+            cfg.session_file = None
+            cfg.history_file = None
+            _SHARED_CLIENT = SunWinClient(cfg)
+        return _SHARED_CLIENT
+
+
+def _build_blueprint():
+    try:
+        from flask import Blueprint, jsonify, request
+    except ImportError:
+        return None
+
+    sunwin_bp = Blueprint("sunwin", __name__)
+
+    def _req_limit(default: int = 20) -> int:
+        raw = request.args.get("limit", default, type=int)
+        if not raw or raw <= 0:
+            return default
+        return min(raw, 200)
+
+    @sunwin_bp.route("/api/sunwin/status", methods=["GET"])
+    @sunwin_bp.route("/api/SunWin_TX/status", methods=["GET"])
+    def sunwin_status():
+        return jsonify(get_shared_client().get_status())
+
+    @sunwin_bp.route("/api/sunwin/latest", methods=["GET"])
+    @sunwin_bp.route("/api/SunWin_TX/latest", methods=["GET"])
+    @sunwin_bp.route("/api/sunwin_tx/latest", methods=["GET"])
+    def sunwin_latest():
+        return jsonify(get_shared_client().get_latest())
+
+    @sunwin_bp.route("/api/sunwin/tx", methods=["GET"])
+    @sunwin_bp.route("/api/sunwin/taixiu", methods=["GET"])
+    @sunwin_bp.route("/api/sunwin/history", methods=["GET"])
+    @sunwin_bp.route("/api/SunWin_TX/history", methods=["GET"])
+    @sunwin_bp.route("/api/sunwin_tx/history", methods=["GET"])
+    def sunwin_history():
+        history = get_shared_client().get_history(limit=_req_limit(20))
+        return jsonify({"total": len(history), "history": history})
+
+    @sunwin_bp.route("/api/sunwin/stats", methods=["GET"])
+    @sunwin_bp.route("/api/SunWin_TX/stats", methods=["GET"])
+    @sunwin_bp.route("/api/sunwin_tx/stats", methods=["GET"])
+    def sunwin_stats():
+        return jsonify(get_shared_client().get_stats())
+
+    @sunwin_bp.route("/api/sunwin/relogin", methods=["POST"])
+    @sunwin_bp.route("/api/SunWin_TX/relogin", methods=["POST"])
+    def sunwin_relogin():
+        get_shared_client().trigger_relogin("API /api/sunwin/relogin")
+        return jsonify({"ok": True, "message": "Đang đăng nhập lại và kết nối lại WS SunWin"})
+
+    @sunwin_bp.route("/api/sunwin/resubscribe", methods=["POST"])
+    @sunwin_bp.route("/api/SunWin_TX/resubscribe", methods=["POST"])
+    def sunwin_resubscribe():
+        ok = get_shared_client().request_resubscribe()
+        if not ok:
+            return jsonify({"ok": False, "error": "WebSocket SunWin chưa kết nối hoặc chưa đăng nhập"}), 503
+        return jsonify({"ok": True, "message": "Đã gửi lại lệnh cmd 1005 lấy lịch sử phiên"})
+
+    @sunwin_bp.route("/api/sunwin/history", methods=["DELETE"])
+    @sunwin_bp.route("/api/SunWin_TX/history", methods=["DELETE"])
+    def sunwin_clear_history():
+        get_shared_client().clear_history()
+        return jsonify({"ok": True, "game": "SunWin_TX"})
+
+    return sunwin_bp
+
+
+bp = _build_blueprint()
+
+
+def start_background() -> SunWinClient:
+    """Start background SunWin TX collector for app.py."""
+    client = get_shared_client()
+    client.start()
+    return client
+
+
 if __name__ == "__main__":
     raise SystemExit(main())
-
-
-# ===================== SICBO TÀI PHÚ (x88 / GAME 407 / SERVICE 3979) =====================
-
-DEFAULT_SICBO_API = "https://api.wsktnus8.net"
-DEFAULT_SICBO_WS = "wss://wsg03.wsktnus8.net/socket.io/"
-SICBO_SERVICE_ID = "3979"
-
-
-def _sicbo_xor_encode(obj: Dict[str, Any], key_ab: str) -> bytes:
-    raw = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    k = key_ab.encode("utf-8")
-    out = bytearray(1 + len(raw))
-    out[0] = 4
-    for i, b in enumerate(raw):
-        out[i + 1] = b ^ k[i % len(k)]
-    return bytes(out)
-
-
-def _sicbo_decode_frame(buf: bytes, key_ab: Optional[str], prefer_table: bool = False) -> Optional[Dict[str, Any]]:
-    if not buf or len(buf) < 3 or buf[0] != 4:
-        return None
-    payload = buf[1:]
-    modes = ("table", "global") if prefer_table else ("global", "table")
-    for mode in modes:
-        if mode == "global":
-            if not key_ab:
-                continue
-            k = key_ab.encode("utf-8")
-            dec = bytes(b ^ k[i % len(k)] for i, b in enumerate(payload))
-        else:
-            dec = bytes((b - 1) & 0xFF for b in payload)
-        try:
-            obj = json.loads(dec.decode("utf-8"))
-            if isinstance(obj, dict) and isinstance(obj.get("da"), dict) and obj["da"].get("ev"):
-                return obj
-        except Exception:
-            continue
-    return None
-
-
-def _parse_sicbo_dice(val: Any) -> Optional[Tuple[List[int], int, str]]:
-    if not isinstance(val, str) or ":" not in val:
-        return None
-    faces_str = val.split(":", 1)[0]
-    parts = [p.strip() for p in faces_str.split(",") if p.strip()]
-    if len(parts) != 3:
-        return None
-    try:
-        dice = [int(p) for p in parts]
-    except ValueError:
-        return None
-    total = sum(dice)
-    ket_qua = "Tài" if total >= 11 else "Xỉu"
-    return dice, total, ket_qua
-
-
-class SunWinSicboClient:
-    """
-    Collector nền cho bàn Sunwin Sicbo Tài Phú (x88 / gameID 407 / serviceId 3979).
-    Tự dùng accessToken từ SunWinClient/session file và dynamic origin từ swebv363.json.
-    """
-
-    def __init__(
-        self,
-        parent_client: Optional[SunWinClient] = None,
-        *,
-        session_file: Optional[str] = None,
-        history_file: Optional[str] = None,
-        api_url: Optional[str] = None,
-        ws_url: Optional[str] = None,
-        service_id: str = SICBO_SERVICE_ID,
-        max_history: int = 200,
-    ) -> None:
-        self.parent_client = parent_client
-        self.session_file = session_file or (parent_client.config.session_file if parent_client else "sunwin_session.json")
-        self.history_file = history_file or "sunwin_sicbo_history.json"
-        self.api_url = (api_url or os.environ.get("SUNWIN_SICBO_API") or DEFAULT_SICBO_API).rstrip("/")
-        self.ws_url = ws_url or os.environ.get("SUNWIN_SICBO_WS") or DEFAULT_SICBO_WS
-        self.service_id = str(os.environ.get("SUNWIN_SICBO_SERVICE_ID") or service_id)
-        self.max_history = max(20, int(max_history))
-
-        self._lock = threading.Lock()
-        self._stop_event = threading.Event()
-        self._thread: Optional[threading.Thread] = None
-        self._history: List[Dict[str, Any]] = self._load_history()
-        self._seen_sessions = {int(r["phien"]) for r in self._history if str(r.get("phien", "")).isdigit()}
-        self._status: str = "stopped"
-        self._last_error: Optional[str] = None
-        self._last_update: Optional[str] = None
-        self._table_id: Optional[str] = os.environ.get("SUNWIN_SICBO_TABLE") or None
-        self._current_session_id: Optional[int] = None
-        self._current_md5: Optional[str] = None
-
-    def _load_history(self) -> List[Dict[str, Any]]:
-        if not self.history_file or not os.path.exists(self.history_file):
-            return []
-        try:
-            with open(self.history_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            return data if isinstance(data, list) else []
-        except Exception:
-            return []
-
-    def _save_history(self) -> None:
-        if not self.history_file:
-            return
-        try:
-            parent = os.path.dirname(os.path.abspath(self.history_file))
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            tmp = f"{self.history_file}.tmp"
-            with self._lock:
-                snapshot = list(self._history[: self.max_history])
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(snapshot, f, ensure_ascii=False, indent=2)
-            os.replace(tmp, self.history_file)
-        except Exception:
-            pass
-
-    def _record_result(self, session_id: Any, dice: List[int], total: int, ket_qua: str, md5_val: Optional[str] = None) -> None:
-        try:
-            phien = int(session_id)
-        except (TypeError, ValueError):
-            return
-        with self._lock:
-            if phien in self._seen_sessions:
-                return
-            self._seen_sessions.add(phien)
-            row = {
-                "phien": phien,
-                "xuc_xac": dice,
-                "tong": total,
-                "ket_qua": ket_qua,
-                "md5": md5_val or self._current_md5 or "",
-                "last_update": datetime.now(timezone.utc).isoformat(),
-            }
-            self._history.insert(0, row)
-            self._history.sort(key=lambda x: int(x.get("phien", 0)), reverse=True)
-            self._history = self._history[: self.max_history]
-            self._last_update = row["last_update"]
-        self._save_history()
-
-    def _get_access_token(self) -> Optional[str]:
-        env_tok = os.environ.get("SUNWIN_ACCESS_TOKEN", "").strip()
-        if env_tok:
-            return env_tok
-        if self.parent_client is not None:
-            with self.parent_client._state_lock:
-                sess = self.parent_client._session
-                if isinstance(sess, dict) and sess.get("accessToken"):
-                    return str(sess["accessToken"])
-        if self.session_file and os.path.exists(self.session_file):
-            try:
-                with open(self.session_file, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                if isinstance(data, dict) and data.get("accessToken"):
-                    return str(data["accessToken"])
-            except Exception:
-                pass
-        return None
-
-    def _provider_login(self, token: str, ssid: str) -> Tuple[str, str]:
-        dyn_origin, _ = get_dynamic_origin_headers()
-        origin = os.environ.get("SUNWIN_SICBO_ORIGIN") or dyn_origin.rstrip("/")
-        device = json.dumps({
-            "os": "Windows",
-            "osVersion": "",
-            "platform": "DESKTOP_BROWSER",
-            "browser": "chrome",
-            "browserVersion": os.environ.get("SUNWIN_BROWSER_VERSION", "158.0.0.0"),
-            "language": "en",
-            "ssid": ssid,
-        }, separators=(",", ":"))
-        body = urllib.parse.urlencode({"token": token, "device": device})
-        res = http_request(
-            f"{self.api_url}/v2/auth/token/login",
-            method="POST",
-            headers={
-                "Accept": "application/json",
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Referer": f"{origin}/",
-                "Origin": origin,
-                "User-Agent": DEFAULT_USER_AGENT,
-            },
-            body=body,
-            timeout_ms=20000,
-        )
-        data = json.loads(res.get("body") or "{}")
-        inner = data.get("data") if isinstance(data, dict) else None
-        if not isinstance(inner, dict) or not inner.get("userId"):
-            raise SunWinError(f"Sicbo provider login failed (HTTP {res.get('status_code')})")
-        return str(inner["userId"]), str(inner.get("token") or token)
-
-    def get_history(self, limit: Optional[int] = None) -> List[Dict[str, Any]]:
-        with self._lock:
-            rows = list(self._history)
-        if limit is not None and limit > 0:
-            return rows[:limit]
-        return rows
-
-    def get_status(self) -> Dict[str, Any]:
-        with self._lock:
-            return {
-                "status": self._status,
-                "table": "Sicbo Tài Phú (x88)",
-                "service_id": self.service_id,
-                "table_id": self._table_id,
-                "history_count": len(self._history),
-                "last_update": self._last_update,
-                "last_error": self._last_error,
-            }
-
-    def start(self) -> None:
-        if self._thread and self._thread.is_alive():
-            return
-        self._stop_event.clear()
-        self._thread = threading.Thread(target=self._run_forever, name="SunWinSicboWorker", daemon=True)
-        self._thread.start()
-
-    def stop(self) -> None:
-        self._stop_event.set()
-
-    def _run_forever(self) -> None:
-        while not self._stop_event.is_set():
-            try:
-                asyncio.run(self._connect_once())
-            except Exception as exc:
-                self._status = "error"
-                self._last_error = str(exc)
-            if self._stop_event.wait(6.0):
-                break
-
-    async def _connect_once(self) -> None:
-        import websockets  # type: ignore
-
-        token = self._get_access_token()
-        if not token:
-            self._status = "waiting_token"
-            self._last_error = "Chờ SunWin accessToken (từ sunwin_session.json hoặc đăng nhập chính)"
-            return
-
-        ssid = os.urandom(16).hex()
-        self._status = "connecting"
-        self._last_error = None
-        user_id, prov_token = await asyncio.to_thread(self._provider_login, token, ssid)
-        dyn_origin, _ = get_dynamic_origin_headers()
-        origin = os.environ.get("SUNWIN_SICBO_ORIGIN") or dyn_origin.rstrip("/")
-        t_param = base64.b64encode(os.urandom(4)).decode("ascii")
-        t_param = re.sub(r"[^A-Za-z0-9]", "", t_param)[:7] or "abc1234"
-        q = urllib.parse.urlencode({
-            "token": prov_token,
-            "sv": "v5",
-            "env": "portal",
-            "games": "all",
-            "ssid": ssid,
-            "EIO": "3",
-            "transport": "websocket",
-            "t": t_param,
-        })
-        sep = "&" if "?" in self.ws_url else "?"
-        ws_target = f"{self.ws_url}{sep}{q}"
-
-        async with websockets.connect(
-            ws_target,
-            extra_headers={"Origin": origin, "User-Agent": DEFAULT_USER_AGENT},
-            max_size=20 * 1024 * 1024,
-            open_timeout=20,
-        ) as ws:
-            self._status = "authenticating"
-            key_ab: Optional[str] = None
-            q52 = 1
-            joined = False
-            startup_sent = False
-            last_ns = ""
-
-            async def send_q52() -> None:
-                nonlocal q52
-                await ws.send(f'451-{q52}["q52",{{"p":1,"n":0}}]')
-                q52 += 1
-
-            async def send_env(ev: str, payload: Dict[str, Any]) -> None:
-                if not key_ab:
-                    return
-                frame = _sicbo_xor_encode({"id": os.urandom(16).hex(), "da": {"ev": ev, "da": payload, "v": 1}}, key_ab)
-                await ws.send(frame)
-
-            async def heartbeat() -> None:
-                while not self._stop_event.is_set():
-                    await asyncio.sleep(10)
-                    await ws.send("2")
-
-            hb_task = asyncio.create_task(heartbeat())
-            try:
-                async for msg in ws:
-                    if self._stop_event.is_set():
-                        break
-                    if isinstance(msg, bytes):
-                        prefer_table = bool(re.match(rf"^/p-{re.escape(self.service_id)}", last_ns))
-                        decoded = _sicbo_decode_frame(msg, key_ab, prefer_table=prefer_table)
-                        if not decoded:
-                            continue
-                        ev = decoded["da"].get("ev")
-                        pl = decoded["da"].get("da")
-                        if not isinstance(pl, dict):
-                            continue
-                        if ev in ("nlr", "tsu", "client-join-game-no-lobby-result", "table-state-updated"):
-                            ui = pl.get("userInfo") if isinstance(pl.get("userInfo"), dict) else {}
-                            tid = ui.get("tableId") or next((k for k in pl.keys() if re.match(r"^\d{6,}$", str(k))), self._table_id)
-                            if tid:
-                                self._table_id = str(tid)
-                            tbl = pl.get(self._table_id or "") or pl.get(user_id) or next(
-                                (v for v in pl.values() if isinstance(v, dict) and ("gn" in v or "cs" in v)),
-                                pl,
-                            )
-                            if isinstance(tbl, dict):
-                                if tbl.get("gn"):
-                                    self._current_session_id = int(tbl["gn"])
-                                if tbl.get("md5"):
-                                    self._current_md5 = str(tbl["md5"])
-                                state_num = str(tbl.get("cs") or "").split(":")[0]
-                                if state_num in ("3", "4") and tbl.get("lhr"):
-                                    parsed = _parse_sicbo_dice(tbl.get("lhr"))
-                                    if parsed and self._current_session_id:
-                                        self._record_result(self._current_session_id, parsed[0], parsed[1], parsed[2], self._current_md5)
-                                if ev in ("nlr", "client-join-game-no-lobby-result") and not joined and self._table_id:
-                                    joined = True
-                                    await send_q52()
-                                    await ws.send(f"40/p-{self._table_id}?token={prov_token}&sv=v5,")
-                                    await ws.send(f"40/p-{self.service_id}-notify?token={prov_token}&sv=v5,")
-                                    self._status = "connected"
-                        if ev in ("pse", "table-state-updated") and pl.get("dr"):
-                            parsed = _parse_sicbo_dice(pl.get("dr"))
-                            if parsed and self._current_session_id:
-                                self._record_result(self._current_session_id, parsed[0], parsed[1], parsed[2], self._current_md5)
-                        continue
-
-                    text = str(msg)
-                    if text == "2":
-                        await ws.send("3")
-                    elif text.startswith("0"):
-                        try:
-                            hs = json.loads(text[1:])
-                            if hs.get("sid"):
-                                key_ab = str(hs["sid"])[9:13]
-                        except Exception:
-                            pass
-                    elif text.startswith("45"):
-                        m = re.match(r"^45\d+-(?:\d+-)?(/p-[^,]+)", text)
-                        last_ns = m.group(1) if m else ""
-                    elif text.startswith("42["):
-                        try:
-                            arr = json.loads(text[2:])
-                        except Exception:
-                            continue
-                        if isinstance(arr, list) and len(arr) >= 2 and arr[0] == "socket-info" and isinstance(arr[1], dict) and arr[1].get("sId"):
-                            key_ab = str(arr[1]["sId"])[9:13]
-                            if not startup_sent:
-                                startup_sent = True
-                                await send_q52()
-                                await asyncio.sleep(0.1)
-                                await send_env("client-state-request", {
-                                    "serviceId": "wallet-service-id",
-                                    "objectId": user_id,
-                                    "stateType": "wallet-type",
-                                    "token": prov_token,
-                                    "commandId": os.urandom(16).hex(),
-                                })
-                                await asyncio.sleep(0.6)
-                                await send_q52()
-                                await send_env("client-join-game-request", {
-                                    "serviceId": self.service_id,
-                                    "token": prov_token,
-                                    "env": 0,
-                                    "lang": "vi",
-                                    "commandId": os.urandom(16).hex(),
-                                })
-            finally:
-                hb_task.cancel()

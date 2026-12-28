@@ -1,10 +1,6 @@
-import json
-import os
 import threading
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-os.makedirs(DATA_DIR, exist_ok=True)
-
+_mem_store = {}
 _locks = {}
 _locks_guard = threading.Lock()
 
@@ -16,45 +12,33 @@ def _get_lock(key):
         return _locks[key]
 
 
-def _path(key):
-    safe = "".join(c for c in str(key) if c.isalnum() or c in ("-", "_"))
-    return os.path.join(DATA_DIR, f"{safe}.json")
+def _safe_key(key):
+    return "".join(c for c in str(key) if c.isalnum() or c in ("-", "_"))
 
 
 def load(key, default=None):
-    """Đọc lịch sử raw JSON theo tên game (mặc định trả về list rỗng)."""
-    p = _path(key)
-    lock = _get_lock(key)
+    """Đọc lịch sử trong bộ nhớ RAM theo tên game (không cần thư mục data/)."""
+    sk = _safe_key(key)
+    lock = _get_lock(sk)
     with lock:
-        if not os.path.exists(p):
+        if sk not in _mem_store:
             return [] if default is None else default
-        try:
-            with open(p, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                return data if isinstance(data, list) else ([] if default is None else default)
-        except Exception:
-            return [] if default is None else default
+        data = _mem_store[sk]
+        return list(data) if isinstance(data, list) else data
 
 
 def save(key, data):
-    """Ghi lịch sử raw JSON vào thư mục data/ một cách an toàn (atomic replace)."""
-    p = _path(key)
-    tmp = f"{p}.tmp"
-    lock = _get_lock(key)
+    """Lưu lịch sử trực tiếp trong bộ nhớ RAM theo tên game (không tạo thư mục)."""
+    sk = _safe_key(key)
+    lock = _get_lock(sk)
     with lock:
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        os.replace(tmp, p)
+        _mem_store[sk] = list(data) if isinstance(data, list) else data
 
 
 def list_all_keys():
-    """Liệt kê tất cả file JSON đã lưu trong data/."""
-    if not os.path.exists(DATA_DIR):
-        return []
-    return sorted(
-        f[:-5] for f in os.listdir(DATA_DIR)
-        if f.endswith(".json") and not f.endswith(".tmp")
-    )
+    """Liệt kê tất cả game key đang có dữ liệu trong RAM."""
+    with _locks_guard:
+        return sorted(_mem_store.keys())
 
 
 def load_all_raw():
